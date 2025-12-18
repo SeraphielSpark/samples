@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CreatorsAI - AI SEO Hashtag Generator</title>
+    <meta name="description" content="Instantly generate relevant, high-visibility SEO hashtags for your social media content with CreatorsAI's intelligent Hashtag Generator.">
+    <meta name="keywords" content="hashtag generator, SEO hashtags, AI hashtag generator, social media marketing, content creator tools, Instagram hashtags, TikTok hashtags, CreatorsAI">
+    
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut icon" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12; /* Deep Navy/Black */
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7; /* Electric Purple */
+            --input-bg-color: rgba(255, 255, 255, 0.12); /* Specific input background */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            display: grid;
+            place-content: center;
+            place-items: center;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+        .fade-in-delay-1 { animation-delay: 0.2s; }
+        .fade-in-delay-2 { animation-delay: 0.4s; }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; /* Ensure buttons look clickable */
+        }
+         .btn:disabled { /* Style for disabled button */
+             opacity: 0.6;
+             cursor: not-allowed;
+             box-shadow: none;
+             transform: scale(1);
+         }
+        .btn:hover:not(:disabled) { /* Apply hover only if not disabled */
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+        .btn-copy {
+             background-color: var(--bg-card);
+             color: var(--text-secondary);
+             border: 1px solid var(--border-color);
+             padding: 0.5rem 1rem; 
+             font-size: 0.875rem; 
+        }
+        .btn-copy:hover:not(:disabled) {
+             background-color: var(--accent-purple);
+             color: white;
+             border-color: var(--accent-purple);
+             transform: scale(1.03); 
+             box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+        }
+        .btn-copy i {
+            margin-right: 0.5rem;
+        }
+
+        /* Generator Section Styles */
+        #generator-section {
+            padding-top: 150px; 
+            padding-bottom: 80px;
+            min-height: 85vh; 
+            display: flex; 
+            align-items: center; 
+        }
+        
+        /* Input Container */
+        .input-container {
+             background-color: var(--input-bg-color); 
+             border-radius: 16px; 
+             padding: 16px; 
+             position: relative; 
+             width: 100%;
+             max-width: 800px; 
+             margin-left: auto;
+             margin-right: auto;
+             box-sizing: border-box; 
+             margin-top: 2rem; 
+        }
+        
+        /* Textarea Input */
+        #content-input {
+             background-color: transparent; 
+             border: none; 
+             color: var(--text-primary);
+             width: 100%;
+             min-height: 100px; 
+             resize: vertical; 
+             padding: 8px; 
+             font-size: 17px; 
+             line-height: 1.6;
+             font-family: 'Inter', 'Open Sans', 'Noto Sans', sans-serif;
+             outline: none; 
+        }
+         #content-input::placeholder {
+             color: rgba(255, 255, 255, 0.5); 
+             font-weight: 700;
+             font-size: 17px;
+             line-height: 1.6;
+         }
+
+        .output-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem; 
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            position: relative; 
+        }
+        #output-hashtags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem; 
+            min-height: 40px; 
+        }
+        .hashtag-item {
+            background-color: var(--bg-dark);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            border: 1px solid var(--border-color);
+        }
+        .output-box .btn-copy {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        /* Responsive adjustments */
+        .lg-b{
+            font-size: 1rem; 
+            padding: 12px 24px; 
+        }
+         @media screen and (max-width: 800px) {
+            .lg-b{
+                font-size: 0.8rem !important;
+                padding: 8px 16px !important;
+            }
+            .output-box .btn-copy { 
+                 position: static; 
+                 margin-top: 1rem;
+                 width: 100%;
+            }
+             #output-hashtags {
+                 margin-bottom: 1rem; 
+             }
+             #generator-section {
+                 padding-top: 120px; 
+             }
+         } 
+    </style>
+</head>
+<body class="antialiased">
+
+<header id="main-header" class="header fixed top-0 left-0 right-0 z-50 py-4 border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <a href="index.html" class="flex items-center space-x-2">
+            <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight">
+                <img src="icon.png" alt="CreatorsAI Logo" style="width: 180px; height: auto;">
+            </span>
+        </a>
+
+    </div>
+</header>
+
+<main>
+
+<section id="generator-section" class="text-center">
+    <div class="relative z-10 px-4 max-w-3xl w-full">
+        
+        <h1 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter fade-in">
+            AI SEO Hashtag Generator #️⃣
+        </h1>
+        <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto fade-in fade-in-delay-1">
+            Paste your content below and let AI find the perfect hashtags to boost your reach and engagement! 🎯
+        </p>
+
+        <div class="input-container fade-in fade-in-delay-2">
+            <label for="content-input" class="sr-only">Paste Your Content Here</label>
+            <textarea
+                id="content-input"
+                placeholder="Paste your blog post, social media caption, or video description here..."
+            ></textarea>
+        </div>
+        
+        <button id="generate-btn" class="btn btn-primary px-8 py-3.5 mt-6 text-lg w-full sm:w-auto fade-in fade-in-delay-2">
+            <i class="fas fa-hashtag mr-2"></i>Generate Hashtags
+        </button>
+
+
+        <div id="output-section" class="mt-12 text-left fade-in max-w-xl mx-auto" style="opacity: 0; transition: opacity 0.5s ease;">
+            
+            <div class="output-box">
+                 <h3 class="font-grotesk text-xl font-semibold mb-3 text-text-primary">Generated Hashtags</h3>
+                 <div id="output-hashtags">
+                      </div>
+                 <button class="btn btn-copy" data-target="output-hashtags">
+                     <i class="fas fa-copy"></i>Copy All Hashtags
+                 </button>
+            </div>
+
+        </div>
+        
+    </div>
+</section>
+
+</main>
+
+<footer id="footer" class="bg-bg-dark border-border-color mt-20">
+  <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+    
+    <div class="mt-10">
+        <a 
+          href="https://calendly.com/hello-creatorsai/30min"  target="_blank" 
+          class="btn btn-primary px-8 py-3"
+        >
+          Book a Call With Us
+        </a>
+    </div>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="blog.html" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="mailto:hello@creatorsai.ai?subject=Inquiry%20from%20Your%20Website&body=Hello,%0A%0AI%20am%20interested%20in%20your%20services..." class="text-text-secondary hover:text-text-primary transition">Contact</a>
+    </div>
+
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://www.facebook.com/share/17e9yUmpFm/" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://www.instagram.com/thecreators_ai?igsh=MW85MzB4anEwazZkbw==" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://www.linkedin.com/company/thecreatorsai/about/?viewAsMember=true" target="_blank" class="text-text-secondary hover:text-[#0077B5] transition">
+        <i class="fab fa-linkedin-in"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Sticky header
+    const header = document.getElementById('main-header');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) {
+            header.classList.add('header-scrolled');
+        } else {
+            header.classList.remove('header-scrolled');
+        }
+    });
+
+    const generateBtn = document.getElementById('generate-btn');
+    const contentInput = document.getElementById('content-input'); 
+    const outputSection = document.getElementById('output-section');
+    const outputHashtags = document.getElementById('output-hashtags'); 
+    const copyButtons = document.querySelectorAll('.btn-copy');
+
+    // --- API Integration ---
+    generateBtn.addEventListener('click', async () => {
+    const content = contentInput.value.trim(); 
+    if (!content) {
+        alert('Please paste your content first.'); 
+        return;
+    }
+
+    // Show loading state
+    generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+    generateBtn.disabled = true;
+    outputHashtags.innerHTML = '';
+    outputSection.style.opacity = '0';
+
+    try {
+        const response = await fetch("https://content-creator-assistance.onrender.com/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ post: content })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Server Error: ${response.status} - ${errorText}`);
+        }
+
+        const data = await response.json();
+
+        // ✅ New backend returns:  { hashtags: [ "#tag1", "#tag2", ... ] }
+        if (data.hashtags && Array.isArray(data.hashtags)) {
+            const hashtags = data.hashtags;
+
+            if (hashtags.length > 0) {
+                hashtags.forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'hashtag-item';
+                    span.textContent = tag;
+                    outputHashtags.appendChild(span);
+                });
+                outputSection.style.opacity = '1';
+            } else {
+                outputHashtags.innerHTML =
+                    '<span class="text-text-secondary">No hashtags found. Try a different caption.</span>';
+                outputSection.style.opacity = '1';
+            }
+
+        } else if (data.error) {
+            throw new Error(data.error);
+        } else {
+            throw new Error("Unexpected API response. Missing 'hashtags' field.");
+        }
+
+    } catch (error) {
+        console.error("Error generating hashtags:", error);
+        alert(`Error generating hashtags: ${error.message}`);
+        outputHashtags.innerHTML = `<span class="text-red-500">Error: ${error.message}</span>`;
+        outputSection.style.opacity = '1';
+    } finally {
+        generateBtn.innerHTML = '<i class="fas fa-hashtag mr-2"></i>Generate Hashtags';
+        generateBtn.disabled = false;
+    }
+});
+
+    // --- Copy Logic ---
+    copyButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const targetId = button.dataset.target;
+            const targetElement = document.getElementById(targetId);
+            let textToCopy = '';
+
+            if (targetId === 'output-hashtags') {
+                const hashtagElements = targetElement.querySelectorAll('.hashtag-item');
+                textToCopy = Array.from(hashtagElements).map(el => el.textContent).join(' ');
+            } else {
+                textToCopy = targetElement.textContent;
+            }
+
+            if (!textToCopy) return;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i>Copied!';
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text:', err);
+                alert('Failed to copy hashtags!');
+            });
+        });
+    });
+});
+</script>
+
+</body>
+</html>

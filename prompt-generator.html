@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CreatorsAI Collections | The World’s Most Beautiful Prompt Library</title>
+    <meta name="description" content="Discover proven AI prompts that power breathtaking visuals, captivating stories, and endless creative possibilities for creators, designers, and entrepreneurs.">
+    <meta name="keywords" content="AI prompts, prompt library, Midjourney prompts, DALL-E prompts, AI for creators, generative AI, CreatorsAI, prompt engineering">
+    <meta name="theme-color" content="#0B0B12">
+    
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut icon" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com "></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com ">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css "/>
+    <link rel="preconnect" href="https://fonts.gstatic.com " crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400 ;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12;
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #303D;
+            --accent-purple: #A855F7;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk { font-family: 'Space Grotesk', sans-serif; }
+
+        /* Animations & Transitions */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes item-in { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+        .hidden-view { display: none !important; }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Hero Section */
+        .hero-section { min-height: 90vh; display: flex; align-items: center; justify-content: center; position: relative; }
+        .hero-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70vw; max-width: 900px; height: 400px; background: radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent 60%); filter: blur(100px); z-index: 0; pointer-events: none; }
+
+        /* Buttons & Chips */
+        .btn { border-radius: 9999px; font-weight: 500; transition: all 0.3s ease; transform: scale(1); }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+        .btn-primary { background-color: var(--accent-purple); color: white; }
+        .btn-secondary { background-color: transparent; color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background-color: var(--bg-card); border-color: var(--accent-purple); }
+        .filter-chip { background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); transition: all 0.3s ease; }
+        .filter-chip:hover { border-color: var(--accent-purple); color: var(--text-primary); }
+        .filter-chip.active { background-color: var(--accent-purple); color: white; border-color: var(--accent-purple); }
+
+        /* Collection Cards */
+        .collection-card { cursor: pointer; background-size: cover; background-position: center; border: 1px solid var(--border-color); position: relative; aspect-ratio: 4/3; }
+        .collection-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent 60%); transition: all 0.3s ease; }
+        .collection-card:hover::before { background: linear-gradient(to top, rgba(11, 11, 18, 1), transparent 70%); }
+        .collection-card:hover { box-shadow: 0 0 30px rgba(168, 85, 247, 0.3); transform: translateY(-5px); }
+        .collection-card .content { transform: translateY(10px); transition: transform 0.4s ease; }
+        .collection-card:hover .content { transform: translateY(0); }
+        
+        /* Collection Detail View */
+        #collection-detail-view { position: fixed; inset: 0; background-color: var(--bg-dark); z-index: 100; overflow-y: auto; }
+        #prompt-grid {
+            column-gap: 1.25rem;
+            column-count: 2;
+        }
+        @media (min-width: 640px) { #prompt-grid { column-count: 3; } }
+        @media (min-width: 1024px) { #prompt-grid { column-count: 4; } }
+        @media (min-width: 1280px) { #prompt-grid { column-count: 5; } }
+        
+        .prompt-image-item {
+            width: 100%; height: auto; margin-bottom: 1.25rem; break-inside: avoid; border-radius: 0.75rem;
+            cursor: pointer; overflow: hidden; position: relative; opacity: 0; animation: item-in 0.5s ease-out forwards;
+        }
+        .prompt-image-item img {
+            width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;
+        }
+        .prompt-image-item:hover img { transform: scale(1.05); }
+        .prompt-image-item::after {
+            content: "View Prompt"; position: absolute; inset: 0; background: rgba(11, 11, 18, 0.7);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 600; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .prompt-image-item:hover::after { opacity: 1; }
+        
+        /* ----------  MODAL – MOBILE VERTICAL STACK  ---------- */
+        #prompt-modal { 
+            position: fixed; inset: 0; z-index: 200; 
+            display: flex; align-items: center; justify-content: center; 
+            opacity: 0; visibility: hidden; 
+            transition: opacity .3s, visibility .3s; 
+            padding: 1rem; 
+        }
+        #prompt-modal.visible { opacity: 1; visibility: visible; }
+
+        #modal-overlay { 
+            position: absolute; inset: 0; 
+            background: rgba(0,0,0,.7); backdrop-filter: blur(8px); 
+        }
+
+        #modal-content {
+            position: relative; z-index: 1; 
+            background: var(--bg-card); border: 1px solid var(--border-color); 
+            border-radius: 1.5rem; 
+            width: 100%; max-width: 1000px; max-height: 90vh; 
+            overflow: hidden; 
+            display: flex; flex-direction: column; /* vertical by default */
+            transform: scale(.95); transition: transform .3s;
+        }
+        #prompt-modal.visible #modal-content { transform: scale(1); }
+
+        /* image area */
+        #modal-image-container {
+            width: 100%;
+            height: 400px; 
+            aspect-ratio: 1 / 1; /* square on mobile */
+            flex-shrink: 0;      /* never shrink */
+            position: relative;
+        }
+        #modal-image { width: 100%; height: 100%; object-fit: cover; }
+
+        /* text area */
+        #modal-text-content {
+            flex: 1 1 auto;      /* take remaining height */
+            overflow-y: auto;    /* scroll if needed */
+            padding: 1.5rem;     /* p-6 */
+        }
+
+        /* desktop overrides */
+        @media (min-width: 769px) {
+            #modal-content { flex-direction: row; }  /* side-by-side */
+            #modal-image-container { 
+                width: 50%; 
+                aspect-ratio: auto; 
+            }
+            #modal-text-content { width: 50%; }
+        }
+
+        #modal-close-btn { 
+            position: absolute; top: 1rem; right: 1rem; 
+            background: rgba(0,0,0,.5); color: #fff; 
+            border-radius: 50%; width: 2.5rem; height: 2.5rem; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.5rem; cursor: pointer; z-index: 10; 
+            transition: background .3s;
+        }
+        #modal-close-btn:hover { background: rgba(0,0,0,.8); }
+        /* ------------------------------------------------------- */
+
+        /* Preloader */
+        #preloader { position: fixed; inset: 0; z-index: 9999; background: var(--bg-dark); display: flex; align-items: center; justify-content: center; transition: opacity 0.75s ease, visibility 0.75s ease; }
+        #preloader.hidden { opacity: 0; visibility: hidden; }
+        #preloader .spinner { width: 50px; height: 50px; border: 5px solid var(--border-color); border-top-color: var(--accent-purple); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin{ to{transform:rotate(360deg);} }
+    </style>
+</head>
+<body class="antialiased">
+
+<div id="preloader">
+    <div class="spinner"></div>
+</div>
+
+<div id="main-view">
+    <header id="main-header" class="header fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="index.html" class="flex items-center space-x-2"><img src="icon.png" alt="CreatorsAI Logo" style="width: 200px;"></a>
+                
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section text-center px-4" style="margin-top: 100px;">
+            <div class="hero-glow"></div>
+            <div class="relative z-10 max-w-4xl mx-auto">
+                <h1 class="font-grotesk text-5xl md:text-7xl font-bold tracking-tighter fade-in">The world’s most beautiful prompt library for creators.</h1>
+                <p class="mt-6 text-lg md:text-xl text-text-secondary max-w-2xl mx-auto fade-in" style="animation-delay: 0.2s;">Discover proven prompts that power breathtaking visuals, captivating stories, and endless creative possibilities.</p>
+                <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 fade-in" style="animation-delay: 0.4s;">
+                    <a href="#collections" class="btn btn-primary px-8 py-3.5 text-lg w-full sm:w-auto">Explore Collections</a>
+                    <a href="#" class="btn btn-secondary px-8 py-3.5 text-lg w-full sm:w-auto flex items-center justify-center gap-2"><i class="fa-regular fa-circle-play"></i> Watch the 30-second demo</a>
+                </div>
+                <p class="mt-8 text-sm text-text-secondary fade-in" style="animation-delay: 0.6s;">Creators create. AI accelerates.</p>
+            </div>
+        </section>
+
+        <section id="collections" class="py-20 sm:py-32">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Browse. Copy. Create.</h2>
+                    <p class="mt-4 text-lg text-text-secondary">CreatorsAI Collections is a curated vault of professional-grade prompts designed for modern creators. Each prompt is handcrafted, tested, and ready to use in Midjourney, DALL·E, or Firefly.</p>
+                </div>
+                <div id="filters" class="flex flex-wrap justify-center gap-3 mb-12"></div>
+                <div id="collections-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+    </main>
+
+<footer id="footer" class="bg-bg-dark  border-border-color mt-20">
+  <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+    
+    <div class="mt-10">
+        <a 
+          href="https://calendly.com/hello-creatorsai/30min"  target="_blank" 
+          class="btn btn-primary px-8 py-3"
+        >
+          Book a Call With Us
+        </a>
+    </div>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="blog.html" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="mailto:hello@creatorsai.ai?subject=Inquiry%20from%20Your%20Website&body=Hello,%0A%0AI%20am%20interested%20in%20your%20services..." class="text-text-secondary hover:text-text-primary transition">Contact</a>
+    </div>
+
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://www.facebook.com/share/17e9yUmpFm/" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://www.instagram.com/thecreators_ai?igsh=MW85MzB4anEwazZkbw==" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://www.linkedin.com/company/thecreatorsai/about/?viewAsMember=true" target="_blank" class="text-text-secondary hover:text-[#0077B5] transition">
+        <i class="fab fa-linkedin-in"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+</div>
+
+<div id="collection-detail-view" class="hidden-view">
+    <div class="max-w-screen-xl mx-auto px-5 py-24 w-full">
+        <div class="mb-12">
+            <button id="back-to-collections-btn" class="btn btn-secondary mb-6"><i class="fas fa-arrow-left mr-2"></i> Back to Collections</button>
+            <h1 id="detail-view-title" class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter mb-2"></h1>
+            <p id="detail-view-description" class="text-lg text-text-secondary max-w-4xl"></p>
+        </div>
+        <div id="prompt-grid">
+        </div>
+    </div>
+</div>
+
+<!-- ----------  MODAL  ---------- -->
+<div id="prompt-modal">
+    <div id="modal-overlay"></div>
+    <div id="modal-content">
+        <div id="modal-image-container">
+            <img id="modal-image" src="" alt="Prompt sample image">
+            <button id="modal-close-btn">&times;</button>
+        </div>
+        <div id="modal-text-content" class="p-6 md:p-8">
+            <div>
+                <h3 class="font-grotesk text-2xl font-bold">The Prompt</h3>
+                <div class="mt-2 p-4 bg-bg-dark rounded-lg text-text-secondary text-sm font-mono whitespace-pre-wrap">
+                    <code id="modal-prompt-text"></code>
+                </div>
+            </div>
+            <div class="mt-6">
+                 <h3 class="font-grotesk text-xl font-bold">Why This Works</h3>
+                 <p id="modal-why-text" class="mt-2 text-text-secondary text-sm"></p>
+            </div>
+            <div class="mt-auto pt-6">
+                <button id="modal-copy-btn" class="btn btn-primary w-full py-3 text-lg">
+                    <i class="fas fa-copy mr-2"></i>Copy Prompt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { collectionsDatabase } from './prompt.js';
+
+    const App = {
+        elements: {},
+
+        init() {
+            this.cacheDOMElements();
+            this.runPreloader();
+            this.setupEventListeners();
+        },
+
+        cacheDOMElements() {
+            this.elements = {
+                preloader: document.getElementById('preloader'),
+                mainView: document.getElementById('main-view'),
+                header: document.getElementById('main-header'),
+                filtersContainer: document.getElementById('filters'),
+                collectionsGrid: document.getElementById('collections-grid'),
+                detailView: document.getElementById('collection-detail-view'),
+                backToCollectionsBtn: document.getElementById('back-to-collections-btn'),
+                detailViewTitle: document.getElementById('detail-view-title'),
+                detailViewDescription: document.getElementById('detail-view-description'),
+                promptGrid: document.getElementById('prompt-grid'),
+                promptModal: document.getElementById('prompt-modal'),
+                modalOverlay: document.getElementById('modal-overlay'),
+                modalCloseBtn: document.getElementById('modal-close-btn'),
+                modalImage: document.getElementById('modal-image'),
+                modalPromptText: document.getElementById('modal-prompt-text'),
+                modalWhyText: document.getElementById('modal-why-text'),
+                modalCopyBtn: document.getElementById('modal-copy-btn'),
+            };
+        },
+        
+        setupEventListeners() {
+            window.addEventListener('scroll', () => this.handleScroll());
+            this.elements.filtersContainer.addEventListener('click', (e) => e.target.matches('.filter-chip') && this.handleFilterClick(e.target));
+            this.elements.collectionsGrid.addEventListener('click', (e) => e.target.closest('.collection-card') && this.openCollection(e.target.closest('.collection-card').dataset.collectionTitle));
+            this.elements.backToCollectionsBtn.addEventListener('click', () => this.closeCollection());
+            this.elements.promptGrid.addEventListener('click', (e) => e.target.closest('.prompt-image-item') && this.openPromptModal(e.target.closest('.prompt-image-item').dataset.collectionTitle, e.target.closest('.prompt-image-item').dataset.promptId));
+            this.elements.modalCloseBtn.addEventListener('click', () => this.closePromptModal());
+            this.elements.modalOverlay.addEventListener('click', () => this.closePromptModal());
+            this.elements.modalCopyBtn.addEventListener('click', (e) => this.copyPrompt(e.currentTarget));
+        },
+
+        async runPreloader() {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            this.elements.preloader.classList.add('hidden');
+            this.populateFilters();
+            this.populateCollections('All');
+        },
+
+        handleScroll() {
+            if (window.scrollY > 20) this.elements.header.classList.add('header-scrolled');
+            else this.elements.header.classList.remove('header-scrolled');
+        },
+
+        populateFilters() {
+            const categories = ['All', ...new Set(collectionsDatabase.flatMap(c => c.categories))];
+            this.elements.filtersContainer.innerHTML = categories.map((cat, i) => `<button class="filter-chip px-4 py-2 rounded-full text-sm font-medium ${i === 0 ? 'active' : ''}" data-filter="${cat}">${cat}</button>`).join('');
+        },
+
+        handleFilterClick(target) {
+            this.elements.filtersContainer.querySelector('.active').classList.remove('active');
+            target.classList.add('active');
+            this.populateCollections(target.dataset.filter);
+        },
+
+        populateCollections(filter) {
+            const collections = filter === 'All' ? collectionsDatabase : collectionsDatabase.filter(c => c.categories.includes(filter));
+            this.elements.collectionsGrid.innerHTML = collections.map(collection => `
+                <div class="collection-card rounded-2xl flex flex-col justify-end p-6 fade-in transition-all duration-300" style="background-image: url('${collection.thumbnail}')" data-collection-title="${collection.title}">
+                    ${collection.tier === 'Pro' ? '<div class="absolute top-4 right-4 bg-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full">PRO</div>' : ''}
+                    <div class="relative z-10 content">
+                        <h3 class="font-grotesk text-2xl font-bold text-white">${collection.title}</h3>
+                        <p class="mt-1 text-text-secondary text-sm">${collection.description}</p>
+                    </div>
+                </div>
+            `).join('');
+        },
+        
+        openCollection(title) {
+            const collection = collectionsDatabase.find(c => c.title === title);
+            if (!collection) return;
+            
+            this.elements.detailViewTitle.textContent = collection.title;
+            this.elements.detailViewDescription.textContent = collection.description;
+            
+            this.elements.promptGrid.innerHTML = collection.prompts.map(p => `
+                <div class="prompt-image-item" data-collection-title="${collection.title}" data-prompt-id="${p.id}">
+                    <img src="${p.image}" alt="Prompt image for ${collection.title}" loading="lazy">
+                </div>
+            `).join('');
+
+            this.elements.detailView.classList.remove('hidden-view');
+            window.scrollTo(0, 0);
+            const items = this.elements.promptGrid.querySelectorAll('.prompt-image-item');
+            items.forEach((item, index) => {
+                item.style.animationDelay = `${index * 60}ms`;
+            });
+        },
+
+        closeCollection() {
+            this.elements.detailView.classList.add('hidden-view');
+            this.elements.mainView.classList.remove('hidden-view');
+        },
+
+        openPromptModal(collectionTitle, promptId) {
+            const collection = collectionsDatabase.find(c => c.title === collectionTitle);
+            const prompt = collection?.prompts.find(p => p.id === promptId);
+            if (!prompt) return;
+
+            this.elements.modalImage.src = prompt.image;
+            this.elements.modalPromptText.textContent = prompt.promptText;
+            this.elements.modalWhyText.textContent = prompt.whyItWorks;
+            this.elements.modalCopyBtn.dataset.prompt = prompt.promptText;
+            
+            this.elements.promptModal.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+        },
+
+        closePromptModal() {
+            this.elements.promptModal.classList.remove('visible');
+            this.elements.modalCopyBtn.innerHTML = '<i class="fas fa-copy mr-2"></i>Copy Prompt';
+            document.body.style.overflow = '';
+        },
+
+        copyPrompt(button) {
+            navigator.clipboard.writeText(button.dataset.prompt).then(() => {
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>Copied!';
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-copy mr-2"></i>Copy Prompt';
+                }, 2000);
+            });
+        }
+    };
+
+    App.init();
+</script>
+</body>
+</html>

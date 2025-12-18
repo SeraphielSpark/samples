@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CreatorsAI - The Operating System for the Creator Economy</title>
+    <meta name="description" content="CreatorsAI is the ecosystem where imagination meets intelligence. The operating system for Creator Economy 3.0.">
+    <meta name="keywords" content="AI tools, AI creator, creator economy, AI automation, generative AI, CreatorsAI, Creator Economy 3.0">
+   <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+   <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+   <link rel="shortcut icon" href="favicon/favicon.ico" />
+   <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+   <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+   <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12; /* Deep Navy/Black */
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7; /* Electric Purple */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes gradient-wave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+        .fade-in-delay-1 { animation-delay: 0.2s; }
+        .fade-in-delay-2 { animation-delay: 0.4s; }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom-color: var(--border-color);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: 90vh;
+            background: linear-gradient(180deg, var(--bg-dark) 70%, transparent 100%);
+            position: relative;
+        }
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70vw;
+            max-width: 900px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent 60%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+            animation: fadeIn 3s ease;
+        }
+
+        /* Prompt Input */
+        #prompt-input::placeholder {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #prompt-input.placeholder-fade::placeholder {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+
+        /* Cards */
+        .feature-card, .ecosystem-card, .blog-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover, .ecosystem-card:hover, .blog-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.2);
+        }
+          .welcome{
+    font-size: 1.2rem !important;
+  }
+  .promptstyle{
+    padding: 0.75rem 1.5rem !important;
+    font-size: 0.75rem !important;
+  }
+  .promptstyle2{
+    font-size: 1.8rem !important;
+  }
+  .promptstyle3{
+    font-size: 1.5rem !important;
+  }
+input:placeholder-shown, input::placeholder{
+    line-height: 1.6; font-weight: 700; font-family: 'Inter', 'Open Sans', 'Noto Sans', sans-serif; font-feature-settings: 'calt', 'liga'; font-size: 17px; font-variation-settings: normal;
+}
+    @media screen and (max-width: 800px) {
+        .promptstyle3{
+            font-size: 1.3rem !important;
+            
+        }
+        .but1{
+            font-size: 0.7rem !important;
+        }
+        .lg-b{
+            font-size: 0.8rem !important;
+            padding: 8px 16px !important;
+            text-align: center;
+        }
+    }        
+    </style>
+</head>
+<body class="antialiased">
+
+<header id="main-header" class="header fixed top-0 left-0 right-0 z-50" style=" display: grid; grid-template-columns: 1fr 1fr; padding-top: 20px;">
+    <div style="display: grid; place-content: start; place-items: start; margin-left: 20px;">
+        <a href="#" class="flex items-center space-x-2" >
+            <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+        </a>
+    </div>
+    <div style="display: grid; place-content: end;place-items: end; padding-right: 20px;">   
+        <a href="#ecosystem" class=" md:inline-block btn btn-secondary px-5 py-2" style="background-color: rgba(255, 255, 255, 0.12);">
+            Let's Build
+        </a>
+    </div>    
+</header>
+
+<main >
+
+<section  class="hero-section flex items-center justify-center text-center">
+    <div class="relative z-10 px-4" style="width: 800px;">
+        <div class="" style="margin-top: 50px;">
+            <h1 class="font-grotesk text-4xl md:text-6xl font-bold tracking-tighter fade-in promptstyle3" style="padding-top: 80px;">
+                What would you like to create today?
+            </h1>
+            <div style="background-color: rgba(255, 255, 255, 0.12); border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; border-bottom-style: solid; border-bottom-width: 1; border-bottom-slice:100%; border-left-color: rgb(229, 231, 235); border-left-style: solid; border-right-color: rgb(229, 231, 235); border-right-style: solid;
+            border:0px solid rgb(229, 231, 235);box-sizing: border-box; color: rgba(255, 255, 255); color-scheme: dark; display: flex; flex-direction: column; font-feature-settings: 'calt', 'liga'; font-size: 17px; font-variation-settings: normal; height: 104px; padding: 16px 16px 16px 16px; position: relative; tab-size: 4; font-family: 'OpenAI Sans', sans-serif; width:100%;
+            margin-left: 0; width: 100%; margin-right: 0;" class="mt-8  mx-auto fade-in fade-in-delay-1 @md:rounded-3xl light:border-primary-12 dark:bg-primary-4 light:border light:bg-secondary-100 light:shadow-splash-chatpgpt-input relative flex w-full cursor-text flex-col overflow-hidden rounded-2xl py-4 pl-4 pr-[112px]"  >
+                <input
+                    type="text"
+                    id="prompt-input" style=" padding-left: 10px;  line-height: 1.6;  font-family: 'Inter', 'Open Sans', 'Noto Sans', sans-serif; font-feature-settings: 'calt', 'liga'; font-size: 17px; font-variation-settings: normal;"
+                    class="w-full bg-transparent text-xl  placeholder-gray-500 focus:outline-none placeholder:text-primary-60 text-p2 w-full resize-none bg-transparent !text-base focus:outline-none"
+                    placeholder="A business plan for a sustainable fashion line."
+                />
+                <div class="absolute bottom-3 right-3 mt-auto flex justify-end"><button style="background-color: rgba(255, 255, 255, 0.12);" class="bg-primary-100 text-secondary-100 disabled:bg-primary-4 disabled:text-primary-44 relative h-9 w-9 rounded-full p-0 transition-colors hover:opacity-70 disabled:hover:opacity-100" type="submit" disabled="" aria-label="Send prompt to ChatGPT"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 22L16 10M16 10L11 15M16 10L21 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+            </div>
+        </div>
+            <div class="fade-in fade-in-delay-3 max-w-2xl mx-auto mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <button onclick="window.location.href = 'prompt-generator.html'" class="suggestion-button hover:bg-cyan-800 text-cyan-300 text-sm  px-3 py-1 sm:px-5 sm:py-2 transition-all duration-300 but1" style="background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5);;">
+        AI Prompt Generator
+      </button>
+      <button disabled class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full but1 px-3 py-1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5) ">
+        AI Monetization 
+      </button>
+      <button disabled class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3 but1 py-1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)">
+        Seo Tags Generator 
+      </button>
+      <button disabled class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3 py-1 but1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)">
+        Instant Product Shots 
+      </button>
+      <button disabled class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3  but1 py-1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)">
+          Write a Viral Post 
+      </button>
+    </div>
+
+   <!---- <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto fade-in fade-in-delay-1" style="margin-top: 100px;">
+                Welcome To CreatorsAI The Ecosystem Where Imagination Meets Intelligence.
+            </p>
+            <div class="mt-10 gap-4 fade-in fade-in-delay-2" style=" display: grid; grid-template-columns: 1fr 1fr; place-content: center; place-items: center;">
+                <a href="#" class="btn lg-b btn-primary px-8 py-3 w-full sm:w-auto">Generate Now</a>
+                <a href="#ecosystem" class="btn btn-secondary px-8 py-3 sm:w-auto lg-b">Explore the Ecosystem</a>
+            </div>
+        -->
+    </div>
+</section>
+
+<section id="featured-models" class="py-20 sm:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="feature-card p-8 md:p-10">
+                <h3 class="font-grotesk text-3xl font-semibold text-text-primary">PromptGen v1.0</h3>
+                <p class="mt-2 text-xl font-medium text-accent-purple">Unlock the next generation of AI-powered creativity.</p>
+                <p class="mt-4 text-text-secondary">Design intelligent prompts that inspire brilliance, elevate your output, and supercharge every creative process.</p>
+                <div class="mt-8 flex flex-col sm:flex-row items-start gap-4" style=" display: grid; grid-template-columns: 1fr 1fr; place-content: center; place-items: center;">
+                    <a href="prompt-generator.html" class="btn btn-primary px-6 py-2.5 w-full sm:w-auto lg-b">Try Now for Free</a>
+                    <a href="#" class="btn btn-secondary px-6 py-2.5 w-full sm:w-auto lg-b">Read Full Details</a>
+                </div>
+            </div>
+            <div class="feature-card p-8 md:p-10">
+                <h3 class="font-grotesk text-3xl font-semibold text-text-primary">Studio Vibez v1.0</h3>
+                <p class="mt-2 text-xl font-medium text-accent-purple">Bring your ideas to life — instantly.</p>
+                <p class="mt-4 text-text-secondary">Generate stunning, ready-to-use visuals that simplify your creative process and inspire limitless possibilities.</p>
+                <div class="mt-8  gap-4" style=" display: grid; grid-template-columns: 1fr 1fr; place-content: center; place-items: center;">
+                        <a href="#" class="btn btn-primary px-6 py-2.5 w-full sm:w-auto lg-b" style="text-align: center; " >View Samples</a>
+                        <a href="#" class="btn btn-secondary px-6 py-2.5 w-full sm:w-auto lg-b" >Join Waitlist</a>
+                    </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="our-vision" class="py-20 sm:py-32 text-center">
+    <div class="max-w-3xl mx-auto px-6">
+        <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Make Creation Effortless.</h2>
+        <p class="mt-6 text-lg text-text-secondary leading-relaxed">
+            At CreatorsAI, we’re building the intelligent backbone of the Creator Economy 3.0 — an ecosystem that empowers people and brands to create, publish, and profit using AI. Our mission is simple: make creation easy, automation natural, and growth inevitable.
+        </p>
+        <div class="mt-10">
+            <a href="#" class="btn btn-secondary px-8 py-3">Learn More About Us</a>
+        </div>
+    </div>
+</section>
+
+<section id="ecosystem" class="py-20 sm:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-3xl mx-auto">
+            <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">The CreatorsAI Ecosystem</h2>
+            <p class="mt-4 text-lg text-text-secondary">A complete AI-powered infrastructure that helps creators create, automate, amplify, monetize, and collaborate — all in one hub.</p>
+        </div>
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">🎨</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">CREATE</h3>
+                <p class="mt-1 text-accent-purple">Create faster, look better, sell smarter.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Photo & Video Studio</li>
+                    <li>AI Book & Course Publishing</li>
+                    <li>AI Branding & Design Hub</li>
+                    <li>AI Music & Voice Lab</li>
+                    <li>AI Template Packs & Prompt Kits</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">⚙️</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">AUTOMATE</h3>
+                <p class="mt-1 text-accent-purple">Automate the busy, amplify the genius.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Agents & Digital Employees</li>
+                    <li>AI Systems Integration</li>
+                    <li>AI Workflow Design & Optimization</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">📣</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">AMPLIFY</h3>
+                <p class="mt-1 text-accent-purple">Amplify your reach with intelligent automation.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Content Engines</li>
+                    <li>AI Ad Creative Generators</li>
+                    <li>AI Social Media Automation</li>
+                    <li>CRM & AI Email Campaigns</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">💰</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">MONETIZE</h3>
+                <p class="mt-1 text-accent-purple">Turn your ideas into income.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Shop Builder</li>
+                    <li>Affiliate + Marketplace Ecosystem</li>
+                    <li>AI Audience Growth Tools</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6 md:col-span-2 lg:col-span-1">
+                <span class="text-3xl">🎓</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">LEARN & COLLABORATE</h3>
+                <p class="mt-1 text-accent-purple">Learn, launch, and grow with AI.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>CreatorsAI University</li>
+                    <li>AI Creators Hub</li>
+                    <li>Mentorship & Partnerships</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="blog" class="py-20 sm:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-3xl mx-auto">
+            <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Explore What Creators Are Building</h2>
+            <p class="mt-4 text-lg text-text-secondary">Real projects, real people, powered by CreatorsAI.</p>
+        </div>
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <a href="#" class="blog-card group">
+                <div class="aspect-video bg-gray-800 rounded-t-lg" style="background-image: url('https://img.freepik.com/free-photo/laptop_23-2148155451.jpg?t=st=1718536566~exp=1718540166~hmac=1a19f3bce1613a47dadac54943c4b033d9fc756282a780d3f4b277df65c8c47b&w=826');"></div>
+                <div class="p-6">
+                    <h3 class="font-grotesk text-xl font-semibold text-text-primary group-hover:text-accent-purple transition">How a Solo Founder Built a 6-Figure Business with AI</h3>
+                    <p class="mt-2 text-text-secondary">Discover the workflow and tools used to automate marketing, content, and sales...</p>
+                </div>
+            </a>
+            <a href="#" class="blog-card group">
+                <div class="aspect-video bg-gray-800 rounded-t-lg" style="background-image: url('https://images.unsplash.com/photo-1608571423539-e951b9b3871e?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8cHJvZHVjdCUyMHBob3RvZ3JhcGh5fGVufDB8fDB8fHww&auto=format&fit=crop&q=100&w=300')"></div>
+                <div class="p-6">
+                    <h3 class="font-grotesk text-xl font-semibold text-text-primary group-hover:text-accent-purple transition">Generating Product Visuals That Convert</h3>
+                    <p class="mt-2 text-text-secondary">A case study on using Studio Vibez to create an entire e-commerce product catalog...</p>
+                </div>
+            </a>
+            <a href="#" class="blog-card group">
+                <div class="aspect-video bg-gray-800 rounded-t-lg" style="background-image: url('https://plus.unsplash.com/premium_photo-1683880731020-83b984105a72?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8d3JpdGluZyUyQ2F1dGhvciUyQ2xhcHRvcHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=450');" ></div>
+                <div class="p-6">
+                    <h3 class="font-grotesk text-xl font-semibold text-text-primary group-hover:text-accent-purple transition">The PromptGen Guide to Writing Your First eBook</h3>
+                    <p class="mt-2 text-text-secondary">From outline to final chapter, see how AI can accelerate your publishing journey...</p>
+                </div>
+            </a>
+        </div>
+        <div class="mt-16 text-center">
+            <a href="#" class="btn btn-secondary px-8 py-3">Read the Blog</a>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer id="footer" class="bg-bg-dark border-t border-border-color mt-20">
+  <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="#featured-models" class="text-text-secondary hover:text-text-primary transition">Showcase</a>
+      <a href="#blog" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="#" class="text-text-secondary hover:text-text-primary transition">Contact</a>
+    </div>
+
+    <!-- 🌐 Social Media Icons -->
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://facebook.com/yourpage" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://instagram.com/yourpage" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://wa.me/234XXXXXXXXXX" target="_blank" class="text-text-secondary hover:text-[#25D366] transition">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+      <a href="https://youtube.com/@yourchannel" target="_blank" class="text-text-secondary hover:text-[#FF0000] transition">
+        <i class="fab fa-youtube"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sticky header
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        });
+
+        // Hero placeholder rotation
+        const promptInput = document.getElementById('prompt-input');
+        if (promptInput) {
+            const placeholders = [
+                "A business plan for a sustainable fashion line.",
+                "A viral launch campaign for my course.",
+                "Product visuals for my new skincare brand.",
+                "My first eBook in 7 days.",
+                "A logo for a futuristic tech startup.",
+                "Social media content for the next month.",
+            ];
+            let currentIndex = 0;
+
+            setInterval(() => {
+                promptInput.classList.add('placeholder-fade');
+                setTimeout(() => {
+                    currentIndex = (currentIndex + 1) % placeholders.length;
+                    promptInput.placeholder = placeholders[currentIndex];
+                    promptInput.classList.remove('placeholder-fade');
+                }, 500); // Must match CSS transition duration
+            }, 3000); // Time between placeholder changes
+        }
+    });
+</script>
+
+</body>
+</html>

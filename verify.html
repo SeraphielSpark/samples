@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifying Account - CreatorsAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0B0B12;
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 1rem;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem 2.5rem;
+            max-width: 450px;
+            width: 100%;
+        }
+        #message {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+        }
+        #login-link {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--accent-purple);
+            color: white;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        #login-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="font-grotesk text-2xl font-bold text-white mb-4">Verifying Your Account</h1>
+        <p id="message">Please wait a moment...</p>
+        <a href="image.html" id="login-link">Click here to Log In</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const messageEl = document.getElementById('message');
+            const loginLink = document.getElementById('login-link');
+            
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get('token');
+
+            if (!token) {
+                messageEl.textContent = 'Error: No verification token found.';
+                return;
+            }
+
+            try {
+                // [IMPORTANT] Use your backend URL
+                const backendUrl = 'https://content-creator-assistance.onrender.com';
+                
+                const response = await fetch(`${backendUrl}/auth/verify-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageEl.textContent = data.msg;
+                    messageEl.style.color = 'var(--text-primary)';
+                    loginLink.style.display = 'inline-block';
+                } else {
+                    messageEl.textContent = `Error: ${data.msg}`;
+                    messageEl.style.color = '#f87171'; // Red
+                }
+
+            } catch (err) {
+                console.error(err);
+                messageEl.textContent = 'An error occurred. Please try again later.';
+                messageEl.style.color = '#f87171'; // Red
+            }
+        });
+    </script>
+</body>
+</html>

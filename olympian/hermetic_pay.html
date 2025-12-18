@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="dynamic-title">Infinite Remit | Global Cross-Border Payments</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+
+    <style>
+        :root {
+            --primary: #0052ff;
+            --primary-dark: #0747a6;
+            --secondary: #00c6ff;
+            --success: #36b37e;
+            --warning: #ffab00;
+            --danger: #ff5630;
+            --dark: #172b4d;
+            --light: #f4f5f7;
+            --gray: #6b778c;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--white);
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .logo-text span {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .user-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            border-radius: 50px;
+            font-size: 0.9rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--white);
+            padding: 1.5rem;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .sidebar-section h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--dark);
+            text-decoration: none;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(0, 82, 255, 0.08);
+            color: var(--primary);
+        }
+
+        .menu-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-badge {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-text h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            max-width: 600px;
+        }
+
+        .stats-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        /* Real-time FX Rates */
+        .fx-rates-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .fx-rates-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .fx-rates-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .fx-refresh-btn {
+            background: var(--light);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .fx-refresh-btn:hover {
+            background: #e4e6ea;
+        }
+
+        .fx-refresh-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fx-rates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .fx-rate-card {
+            border: 1px solid #e4e6ea;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            transition: var(--transition);
+        }
+
+        .fx-rate-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 82, 255, 0.1);
+        }
+
+        .fx-currency-pair {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .fx-currency {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .fx-flag {
+            font-size: 1.5rem;
+        }
+
+        .fx-rate {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .fx-change {
+            font-size: 0.9rem;
+        }
+
+        .fx-change.positive {
+            color: var(--success);
+        }
+
+        .fx-change.negative {
+            color: var(--danger);
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .icon-send {
+            background: linear-gradient(135deg, var(--primary), #8a2be2);
+        }
+
+        .icon-wallet {
+            background: linear-gradient(135deg, var(--success), #00d2d3);
+        }
+
+        .icon-globe {
+            background: linear-gradient(135deg, var(--warning), #ff9f43);
+        }
+
+        .icon-api {
+            background: linear-gradient(135deg, var(--danger), #ff6b6b);
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Quick Send Form */
+        .quick-send {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.1);
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            pointer-events: none;
+        }
+
+        .form-select {
+            appearance: none;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background: white;
+        }
+
+        .currency-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .currency-input {
+            flex: 1;
+        }
+
+        .currency-select {
+            width: 120px;
+        }
+
+        .exchange-rate {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .exchange-rate span:last-child {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Recent Transactions */
+        .recent-transactions {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transactions-table th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .transactions-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .transactions-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: rgba(54, 179, 126, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(255, 171, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .status-processing {
+            background: rgba(0, 82, 255, 0.1);
+            color: var(--primary);
+        }
+
+        /* Countries Coverage */
+        .countries-coverage {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--border-radius);
+        }
+
+        .countries-stats {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .country-stat {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background: var(--light);
+        }
+
+        .country-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .country-stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: #b0b7c3;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b0b7c3;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .sidebar-section {
+                min-width: 200px;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            
+            .fx-rates-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .welcome-banner {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .countries-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .fx-rates-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-success { color: var(--success); }
+        .text-warning { color: var(--warning); }
+        .text-danger { color: var(--danger); }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Infinite Remit</h1>
+                    <span>by Starcords Technology LLC</span>
+                </div>
+            </div>
+            <div class="user-location" id="userLocation">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="locationText">Detecting location...</span>
+                <span class="fi" id="countryFlag"></span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-link active">Dashboard</a>
+            <a href="#" class="nav-link">Send Money</a>
+            <a href="#" class="nav-link">Transactions</a>
+            <a href="#" class="nav-link">Wallet</a>
+            <a href="#" class="nav-link">API Docs</a>
+            <a href="#" class="nav-link">Support</a>
+        </nav>
+        <div class="user-profile">
+            <div class="profile-img" id="profileInitials">JD</div>
+            <div>
+                <div style="font-weight: 600;" id="userName">John Doe</div>
+                <div style="font-size: 0.8rem; color: var(--gray);">Verified</div>
+            </div>
+            <i class="fas fa-chevron-down" style="color: var(--gray); cursor: pointer;"></i>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main</h3>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="#" class="menu-item active">
+                            <i class="fas fa-tachometer-alt menu-icon"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-paper-plane menu-icon"></i>
+                            Send Money
+                            <span class="menu-badge">New</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-exchange-alt menu-icon"></i>
+                            Transactions
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-wallet menu-icon"></i>
+                            Wallet
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>Tools</h3>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-calculator menu-icon"></i>
+                            FX Calculator
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-route menu-icon"></i>
+                            Routing Test
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-chart-line menu-icon"></i>
+                            Analytics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-code menu-icon"></i>
+                            API Playground
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>Account</h3>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-user-check menu-icon"></i>
+                            KYC Verification
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-shield-alt menu-icon"></i>
+                            Security
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-cog menu-icon"></i>
+                            Settings
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-sign-out-alt menu-icon"></i>
+                            Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Banner -->
+            <section class="welcome-banner">
+                <div class="welcome-text">
+                    <h2 id="welcomeMessage">Welcome back, John!</h2>
+                    <p>Send money to 192 countries instantly with the best exchange rates and lowest fees. Your global payment switchboard is ready.</p>
+                </div>
+                <div class="stats-badge">
+                    <i class="fas fa-globe-americas"></i> 192 Countries Active
+                </div>
+            </section>
+
+            <!-- Real-time FX Rates -->
+            <section class="fx-rates-container">
+                <div class="fx-rates-header">
+                    <h3 class="fx-rates-title">Real-time Exchange Rates</h3>
+                    <button class="fx-refresh-btn" id="refreshRatesBtn" title="Refresh rates">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="fx-rates-grid" id="fxRatesGrid">
+                    <!-- FX rates will be loaded here -->
+                    <div class="skeleton" style="height: 100px;"></div>
+                    <div class="skeleton" style="height: 100px;"></div>
+                    <div class="skeleton" style="height: 100px;"></div>
+                    <div class="skeleton" style="height: 100px;"></div>
+                </div>
+                <div class="mt-2" style="font-size: 0.9rem; color: var(--gray);">
+                    <i class="fas fa-info-circle"></i> Rates update every 60 seconds. Last updated: <span id="lastUpdated">Loading...</span>
+                </div>
+            </section>
+
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Total Sent</h3>
+                        <div class="card-icon icon-send">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="totalSent">$24,580.75</div>
+                    <div class="card-desc">+12.5% from last month</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Wallet Balance</h3>
+                        <div class="card-icon icon-wallet">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="walletBalance">$5,432.18</div>
+                    <div class="card-desc">Available across 3 currencies</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Countries Used</h3>
+                        <div class="card-icon icon-globe">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="countriesUsed">37</div>
+                    <div class="card-desc">Out of 192 available</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">API Usage</h3>
+                        <div class="card-icon icon-api">
+                            <i class="fas fa-code"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="apiUsage">2,847</div>
+                    <div class="card-desc">Requests this month</div>
+                </div>
+            </div>
+            <!-- Fx Tool Calculator -->
+            <section class="quick-send">
+                <h2 class="section-title">
+                    <i class="fas fa-bolt"></i> Fx Tool Calculator
+                </h2>
+                <form id="sendForm">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Calculate From</label>
+                            <div class="currency-group">
+                                <div class="currency-input">
+                                    <input type="number" class="form-control" id="sendAmount" placeholder="0.00" min="1" step="0.01" value="100">
+                                </div>
+                                <div class="currency-select">
+                                    <div class="select-wrapper">
+                                        <select class="form-select" id="authfromCurrency">
+                                            <option value="AED">AED</option>
+                                            <option value="AFN">AFN</option>
+                                            <option value="ALL">ALL</option>
+                                            <option value="AMD">AMD</option>
+                                            <option value="ANG">ANG</option>
+                                            <option value="AOA">AOA</option>
+                                            <option value="ARS">ARS</option>
+                                            <option value="AUD">AUD</option>
+                                            <option value="AWG">AWG</option>
+                                            <option value="AZN">AZN</option>
+                                            <option value="BAM">BAM</option>
+                                            <option value="BBD">BBD</option>
+                                            <option value="BDT">BDT</option>
+                                            <option value="BGN">BGN</option>
+                                            <option value="BHD">BHD</option>
+                                            <option value="BIF">BIF</option>
+                                            <option value="BMD">BMD</option>
+                                            <option value="BND">BND</option>
+                                            <option value="BOB">BOB</option>
+                                            <option value="BRL">BRL</option>
+                                            <option value="BSD">BSD</option>
+                                            <option value="BTN">BTN</option>
+                                            <option value="BWP">BWP</option>
+                                            <option value="BYN">BYN</option>
+                                            <option value="BZD">BZD</option>
+                                            <option value="CAD">CAD</option>
+                                            <option value="CDF">CDF</option>
+                                            <option value="CHF">CHF</option>
+                                            <option value="CLP">CLP</option>
+                                            <option value="CNY">CNY</option>
+                                            <option value="COP">COP</option>
+                                            <option value="CRC">CRC</option>
+                                            <option value="CUP">CUP</option>
+                                            <option value="CVE">CVE</option>
+                                            <option value="CZK">CZK</option>
+                                            <option value="DJF">DJF</option>
+                                            <option value="DKK">DKK</option>
+                                            <option value="DOP">DOP</option>
+                                            <option value="DZD">DZD</option>
+                                            <option value="EGP">EGP</option>
+                                            <option value="ERN">ERN</option>
+                                            <option value="ETB">ETB</option>
+                                            <option value="EUR">EUR</option>
+                                            <option value="FJD">FJD</option>
+                                            <option value="FKP">FKP</option>
+                                            <option value="FOK">FOK</option>
+                                            <option value="GBP">GBP</option>
+                                            <option value="GEL">GEL</option>
+                                            <option value="GGP">GGP</option>
+                                            <option value="GHS">GHS</option>
+                                            <option value="GIP">GIP</option>
+                                            <option value="GMD">GMD</option>
+                                            <option value="GNF">GNF</option>
+                                            <option value="GTQ">GTQ</option>
+                                            <option value="GYD">GYD</option>
+                                            <option value="HKD">HKD</option>
+                                            <option value="HNL">HNL</option>
+                                            <option value="HRK">HRK</option>
+                                            <option value="HTG">HTG</option>
+                                            <option value="HUF">HUF</option>
+                                            <option value="IDR">IDR</option>
+                                            <option value="ILS">ILS</option>
+                                            <option value="IMP">IMP</option>
+                                            <option value="INR">INR</option>
+                                            <option value="IQD">IQD</option>
+                                            <option value="IRR">IRR</option>
+                                            <option value="ISK">ISK</option>
+                                            <option value="JEP">JEP</option>
+                                            <option value="JMD">JMD</option>
+                                            <option value="JOD">JOD</option>
+                                            <option value="JPY">JPY</option>
+                                            <option value="KES">KES</option>
+                                            <option value="KGS">KGS</option>
+                                            <option value="KHR">KHR</option>
+                                            <option value="KID">KID</option>
+                                            <option value="KMF">KMF</option>
+                                            <option value="KRW">KRW</option>
+                                            <option value="KWD">KWD</option>
+                                            <option value="KYD">KYD</option>
+                                            <option value="KZT">KZT</option>
+                                            <option value="LAK">LAK</option>
+                                            <option value="LBP">LBP</option>
+                                            <option value="LKR">LKR</option>
+                                            <option value="LRD">LRD</option>
+                                            <option value="LSL">LSL</option>
+                                            <option value="LYD">LYD</option>
+                                            <option value="MAD">MAD</option>
+                                            <option value="MDL">MDL</option>
+                                            <option value="MGA">MGA</option>
+                                            <option value="MKD">MKD</option>
+                                            <option value="MMK">MMK</option>
+                                            <option value="MNT">MNT</option>
+                                            <option value="MOP">MOP</option>
+                                            <option value="MRU">MRU</option>
+                                            <option value="MUR">MUR</option>
+                                            <option value="MVR">MVR</option>
+                                            <option value="MWK">MWK</option>
+                                            <option value="MXN">MXN</option>
+                                            <option value="MYR">MYR</option>
+                                            <option value="MZN">MZN</option>
+                                            <option value="NAD">NAD</option>
+                                            <option value="NGN">NGN</option>
+                                            <option value="NIO">NIO</option>
+                                            <option value="NOK">NOK</option>
+                                            <option value="NPR">NPR</option>
+                                            <option value="NZD">NZD</option>
+                                            <option value="OMR">OMR</option>
+                                            <option value="PAB">PAB</option>
+                                            <option value="PEN">PEN</option>
+                                            <option value="PGK">PGK</option>
+                                            <option value="PHP">PHP</option>
+                                            <option value="PKR">PKR</option>
+                                            <option value="PLN">PLN</option>
+                                            <option value="PYG">PYG</option>
+                                            <option value="QAR">QAR</option>
+                                            <option value="RON">RON</option>
+                                            <option value="RSD">RSD</option>
+                                            <option value="RUB">RUB</option>
+                                            <option value="RWF">RWF</option>
+                                            <option value="SAR">SAR</option>
+                                            <option value="SBD">SBD</option>
+                                            <option value="SCR">SCR</option>
+                                            <option value="SDG">SDG</option>
+                                            <option value="SEK">SEK</option>
+                                            <option value="SGD">SGD</option>
+                                            <option value="SHP">SHP</option>
+                                            <option value="SLL">SLL</option>
+                                            <option value="SOS">SOS</option>
+                                            <option value="SRD">SRD</option>
+                                            <option value="SSP">SSP</option>
+                                            <option value="STN">STN</option>
+                                            <option value="SYP">SYP</option>
+                                            <option value="SZL">SZL</option>
+                                            <option value="THB">THB</option>
+                                            <option value="TJS">TJS</option>
+                                            <option value="TMT">TMT</option>
+                                            <option value="TND">TND</option>
+                                            <option value="TOP">TOP</option>
+                                            <option value="TRY">TRY</option>
+                                            <option value="TTD">TTD</option>
+                                            <option value="TVD">TVD</option>
+                                            <option value="TZS">TZS</option>
+                                            <option value="UAH">UAH</option>
+                                            <option value="UGX">UGX</option>
+                                            <option value="USD">USD</option>
+                                            <option value="UYU">UYU</option>
+                                            <option value="UZS">UZS</option>
+                                            <option value="VES">VES</option>
+                                            <option value="VND">VND</option>
+                                            <option value="VUV">VUV</option>
+                                            <option value="WST">WST</option>
+                                            <option value="XAF">XAF</option>
+                                            <option value="XCD">XCD</option>
+                                            <option value="XOF">XOF</option>
+                                            <option value="XPF">XPF</option>
+                                            <option value="YER">YER</option>
+                                            <option value="ZAR">ZAR</option>
+                                            <option value="ZMW">ZMW</option>
+                                            <option value="ZWL">ZWL</option>
+
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">To</label>
+                            <div class="currency-group">
+                                <div class="currency-input">
+                                    <input type="text" class="form-control" id="receiveAmount" placeholder="0.00" readonly>
+                                </div>
+                                <select class="form-select" id="authtoCurrency">
+                                    <option value="AED">AED</option>
+                                    <option value="AFN">AFN</option>
+                                    <option value="ALL">ALL</option>
+                                    <option value="AMD">AMD</option>
+                                    <option value="ANG">ANG</option>
+                                    <option value="AOA">AOA</option>
+                                    <option value="ARS">ARS</option>
+                                    <option value="AUD">AUD</option>
+                                    <option value="AWG">AWG</option>
+                                    <option value="AZN">AZN</option>
+                                    <option value="BAM">BAM</option>
+                                    <option value="BBD">BBD</option>
+                                    <option value="BDT">BDT</option>
+                                    <option value="BGN">BGN</option>
+                                    <option value="BHD">BHD</option>
+                                    <option value="BIF">BIF</option>
+                                    <option value="BMD">BMD</option>
+                                    <option value="BND">BND</option>
+                                    <option value="BOB">BOB</option>
+                                    <option value="BRL">BRL</option>
+                                    <option value="BSD">BSD</option>
+                                    <option value="BTN">BTN</option>
+                                    <option value="BWP">BWP</option>
+                                    <option value="BYN">BYN</option>
+                                    <option value="BZD">BZD</option>
+                                    <option value="CAD">CAD</option>
+                                    <option value="CDF">CDF</option>
+                                    <option value="CHF">CHF</option>
+                                    <option value="CLP">CLP</option>
+                                    <option value="CNY">CNY</option>
+                                    <option value="COP">COP</option>
+                                    <option value="CRC">CRC</option>
+                                    <option value="CUP">CUP</option>
+                                    <option value="CVE">CVE</option>
+                                    <option value="CZK">CZK</option>
+                                    <option value="DJF">DJF</option>
+                                    <option value="DKK">DKK</option>
+                                    <option value="DOP">DOP</option>
+                                    <option value="DZD">DZD</option>
+                                    <option value="EGP">EGP</option>
+                                    <option value="ERN">ERN</option>
+                                    <option value="ETB">ETB</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="FJD">FJD</option>
+                                    <option value="FKP">FKP</option>
+                                    <option value="FOK">FOK</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="GEL">GEL</option>
+                                    <option value="GGP">GGP</option>
+                                    <option value="GHS">GHS</option>
+                                    <option value="GIP">GIP</option>
+                                    <option value="GMD">GMD</option>
+                                    <option value="GNF">GNF</option>
+                                    <option value="GTQ">GTQ</option>
+                                    <option value="GYD">GYD</option>
+                                    <option value="HKD">HKD</option>
+                                    <option value="HNL">HNL</option>
+                                    <option value="HRK">HRK</option>
+                                    <option value="HTG">HTG</option>
+                                    <option value="HUF">HUF</option>
+                                    <option value="IDR">IDR</option>
+                                    <option value="ILS">ILS</option>
+                                    <option value="IMP">IMP</option>
+                                    <option value="INR">INR</option>
+                                    <option value="IQD">IQD</option>
+                                    <option value="IRR">IRR</option>
+                                    <option value="ISK">ISK</option>
+                                    <option value="JEP">JEP</option>
+                                    <option value="JMD">JMD</option>
+                                    <option value="JOD">JOD</option>
+                                    <option value="JPY">JPY</option>
+                                    <option value="KES">KES</option>
+                                    <option value="KGS">KGS</option>
+                                    <option value="KHR">KHR</option>
+                                    <option value="KID">KID</option>
+                                    <option value="KMF">KMF</option>
+                                    <option value="KRW">KRW</option>
+                                    <option value="KWD">KWD</option>
+                                    <option value="KYD">KYD</option>
+                                    <option value="KZT">KZT</option>
+                                    <option value="LAK">LAK</option>
+                                    <option value="LBP">LBP</option>
+                                    <option value="LKR">LKR</option>
+                                    <option value="LRD">LRD</option>
+                                    <option value="LSL">LSL</option>
+                                    <option value="LYD">LYD</option>
+                                    <option value="MAD">MAD</option>
+                                    <option value="MDL">MDL</option>
+                                    <option value="MGA">MGA</option>
+                                    <option value="MKD">MKD</option>
+                                    <option value="MMK">MMK</option>
+                                    <option value="MNT">MNT</option>
+                                    <option value="MOP">MOP</option>
+                                    <option value="MRU">MRU</option>
+                                    <option value="MUR">MUR</option>
+                                    <option value="MVR">MVR</option>
+                                    <option value="MWK">MWK</option>
+                                    <option value="MXN">MXN</option>
+                                    <option value="MYR">MYR</option>
+                                    <option value="MZN">MZN</option>
+                                    <option value="NAD">NAD</option>
+                                    <option value="NGN">NGN</option>
+                                    <option value="NIO">NIO</option>
+                                    <option value="NOK">NOK</option>
+                                    <option value="NPR">NPR</option>
+                                    <option value="NZD">NZD</option>
+                                    <option value="OMR">OMR</option>
+                                    <option value="PAB">PAB</option>
+                                    <option value="PEN">PEN</option>
+                                    <option value="PGK">PGK</option>
+                                    <option value="PHP">PHP</option>
+                                    <option value="PKR">PKR</option>
+                                    <option value="PLN">PLN</option>
+                                    <option value="PYG">PYG</option>
+                                    <option value="QAR">QAR</option>
+                                    <option value="RON">RON</option>
+                                    <option value="RSD">RSD</option>
+                                    <option value="RUB">RUB</option>
+                                    <option value="RWF">RWF</option>
+                                    <option value="SAR">SAR</option>
+                                    <option value="SBD">SBD</option>
+                                    <option value="SCR">SCR</option>
+                                    <option value="SDG">SDG</option>
+                                    <option value="SEK">SEK</option>
+                                    <option value="SGD">SGD</option>
+                                    <option value="SHP">SHP</option>
+                                    <option value="SLL">SLL</option>
+                                    <option value="SOS">SOS</option>
+                                    <option value="SRD">SRD</option>
+                                    <option value="SSP">SSP</option>
+                                    <option value="STN">STN</option>
+                                    <option value="SYP">SYP</option>
+                                    <option value="SZL">SZL</option>
+                                    <option value="THB">THB</option>
+                                    <option value="TJS">TJS</option>
+                                    <option value="TMT">TMT</option>
+                                    <option value="TND">TND</option>
+                                    <option value="TOP">TOP</option>
+                                    <option value="TRY">TRY</option>
+                                    <option value="TTD">TTD</option>
+                                    <option value="TVD">TVD</option>
+                                    <option value="TZS">TZS</option>
+                                    <option value="UAH">UAH</option>
+                                    <option value="UGX">UGX</option>
+                                    <option value="USD">USD</option>
+                                    <option value="UYU">UYU</option>
+                                    <option value="UZS">UZS</option>
+                                    <option value="VES">VES</option>
+                                    <option value="VND">VND</option>
+                                    <option value="VUV">VUV</option>
+                                    <option value="WST">WST</option>
+                                    <option value="XAF">XAF</option>
+                                    <option value="XCD">XCD</option>
+                                    <option value="XOF">XOF</option>
+                                    <option value="XPF">XPF</option>
+                                    <option value="YER">YER</option>
+                                    <option value="ZAR">ZAR</option>
+                                    <option value="ZMW">ZMW</option>
+                                    <option value="ZWL">ZWL</option>
+
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="exchange-rate">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Exchange Rate:</span>
+                        <span id="exchangeRatenow"></span>
+                        <span style="margin-left: auto; color: var(--success);">
+                            <i class="fas fa-check-circle"></i> Best Rate Guaranteed
+                        </span>
+                    </div>
+                    <div id="methodDetails">
+                        <!-- Dynamic content based on payment method -->
+                    </div>
+                    <button type="button" class="btn btn-primary btn-block" id="calculateBtn">
+                        <i class="fas fa-paper-plane"></i> Send Money Now
+                    </button>
+                </form>
+            </section>
+
+            <!-- Quick Send Form -->
+            <section class="quick-send">
+                <h2 class="section-title">
+                    <i class="fas fa-bolt"></i> Quick Send
+                </h2>
+                <form id="sendForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Send From</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="fromCurrency">
+                                    <option value="USD">United States (USD)</option>
+                                    <option value="EUR">European Union (EUR)</option>
+                                    <option value="GBP">United Kingdom (GBP)</option>
+                                    <option value="CAD">Canada (CAD)</option>
+                                    <option value="AUD">Australia (AUD)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Send To</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="toCountry">
+                                    <!-- Countries will be populated dynamically -->
+                                    <option value="">Loading countries...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Amount to Send</label>
+                            <div class="currency-group">
+                                <div class="currency-input">
+                                    <input type="number" class="form-control" id="sendAmount" placeholder="0.00" min="1" step="0.01" value="100">
+                                </div>
+                                <div class="currency-select">
+                                    <div class="select-wrapper">
+                                        <select class="form-select" id="sendCurrency">
+                                            <option value="USD">USD</option>
+                                            <option value="EUR">EUR</option>
+                                            <option value="GBP">GBP</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Recipient Receives</label>
+                            <div class="currency-group">
+                                <div class="currency-input">
+                                    <input type="text" class="form-control" id="receiveAmount" placeholder="0.00" readonly>
+                                </div>
+                                <div class="currency-select">
+                                    <input type="text" class="form-control" id="receiveCurrency" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="exchange-rate">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Exchange Rate:</span>
+                        <span id="exchangeRate">1 USD = 1,450.75 NGN</span>
+                        <span style="margin-left: auto; color: var(--success);">
+                            <i class="fas fa-check-circle"></i> Best Rate Guaranteed
+                        </span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Recipient Details</label>
+                            <input type="text" class="form-control" placeholder="Full Name" id="recipientName" value="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Method</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="payoutMethod">
+                                    <option value="bank">Bank Transfer</option>
+                                    <option value="mobile">Mobile Money</option>
+                                    <option value="wallet">Digital Wallet</option>
+                                    <option value="cash">Cash Pickup</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="methodDetails">
+                        <!-- Dynamic content based on payment method -->
+                    </div>
+                    <button type="button" class="btn btn-primary btn-block" id="sendMoneyBtn">
+                        <i class="fas fa-paper-plane"></i> Send Money Now
+                    </button>
+                </form>
+            </section>
+
+            <!-- Recent Transactions -->
+            <section class="recent-transactions">
+                <h2 class="section-title">
+                    <i class="fas fa-history"></i> Recent Transactions
+                </h2>
+                <div class="table-container">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Recipient</th>
+                                <th>Amount</th>
+                                <th>Destination</th>
+                                <th>Status</th>
+                                <th>Route</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTable">
+                            <!-- Transactions will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Countries Coverage -->
+            <section class="countries-coverage">
+                <h2 class="section-title">
+                    <i class="fas fa-globe-americas"></i> Global Coverage
+                </h2>
+                <div class="countries-stats">
+                    <div class="country-stat">
+                        <div class="country-stat-value">192</div>
+                        <div class="country-stat-label">Countries</div>
+                    </div>
+                    <div class="country-stat">
+                        <div class="country-stat-value">85+</div>
+                        <div class="country-stat-label">Payment Rails</div>
+                    </div>
+                    <div class="country-stat">
+                        <div class="country-stat-value">99.9%</div>
+                        <div class="country-stat-label">Uptime</div>
+                    </div>
+                    <div class="country-stat">
+                        <div class="country-stat-value">24/7</div>
+                        <div class="country-stat-label">Support</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">Infinite Remit</div>
+                <p>Building the world's most interoperable global payment switch. A Starcords Technology product.</p>
+                <div style="margin-top: 1rem;">
+                    <a href="#" style="color: white; margin-right: 1rem;"><i class="fab fa-twitter"></i></a>
+                    <a href="#" style="color: white; margin-right: 1rem;"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" style="color: white; margin-right: 1rem;"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#">Features</a></li>
+                    <li><a href="#">Pricing</a></li>
+                    <li><a href="#">API Documentation</a></li>
+                    <li><a href="#">Status</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Compliance</a></li>
+                    <li><a href="#">Security</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2023 Starcords Technology LLC. Infinite Remit is a registered service. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Transfer Modal -->
+    <div class="modal" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Transfer</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="width: 60px; height: 60px; background: var(--primary); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                </div>
+                <div id="transferDetails">
+                    <!-- Transfer details will be populated here -->
+                </div>
+                <div class="mt-3">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Amount to Send:</span>
+                        <span id="modalSendAmount" style="font-weight: 600;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Recipient Receives:</span>
+                        <span id="modalReceiveAmount" style="font-weight: 600;"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Transfer Fee:</span>
+                        <span id="modalFee" style="color: var(--success);">FREE</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                        <span>Total Cost:</span>
+                        <span id="modalTotal" style="font-weight: 700; font-size: 1.2rem;"></span>
+                    </div>
+                    <div style="background: var(--light); padding: 1rem; border-radius: var(--border-radius); margin-bottom: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-bolt" style="color: var(--primary);"></i>
+                            <span style="font-weight: 600;">Smart Routing Selected:</span>
+                        </div>
+                        <div id="modalRouting" style="font-size: 0.9rem;"></div>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="confirmTransferBtn">
+                        <i class="fas fa-lock"></i> Confirm & Send
+                    </button>
+                    <button class="btn btn-block mt-1" id="cancelTransferBtn" style="background: transparent; color: var(--gray);">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // ==============================
+        // API CONFIGURATION
+        // ==============================
+        
+        // API Keys (In production, these should be stored securely in backend)
+        // TODO: Replace with your actual API keys
+        const API_CONFIG = {
+            // Exchange Rate APIs (Choose one)
+            EXCHANGERATE_API: 'https://api.exchangerate-api.com/v4/latest/USD', // Free, no key needed
+            EXCHANGERATE_API_KEY: '', // Optional for some providers
+            
+            // Country Information API
+            RESTCOUNTRIES_API: 'https://restcountries.com/v3.1/all',
+            
+            // Geolocation API (Choose one)
+            IPAPI_CO: 'https://ipapi.co/json/', // Free, 30k requests/month
+            IPINFO_IO: 'https://ipinfo.io/json?token=', // Requires token
+            IPINFO_TOKEN: '', // Your ipinfo.io token
+            
+            // Currency Flags API
+            COUNTRY_FLAGS_API: 'https://countryflagsapi.com/png/',
+            
+            // Your Backend API
+            BACKEND_API: 'https://api.starcords.tech/v1/', // TODO: Update with your actual API
+            BACKEND_TOKEN: '' // JWT token from authentication
+        };
+
+        // ==============================
+        // GLOBAL STATE
+        // ==============================
+        let userCountry = null;
+        let userCurrency = null;
+        let exchangeRates = {};
+        let countriesList = [];
+        let userData = {
+            name: 'John Doe',
+            country: null,
+            currency: null,
+            flag: ''
+        };
+
+        // ==============================
+        // DOM ELEMENTS
+        // ==============================
+        const sendAmountInput = document.getElementById('sendAmount');
+        const receiveAmountInput = document.getElementById('receiveAmount');
+        const receiveCurrencyInput = document.getElementById('receiveCurrency');
+        const fromCurrencySelect = document.getElementById('fromCurrency');
+        const toCountrySelect = document.getElementById('toCountry');
+        const sendCurrencySelect = document.getElementById('sendCurrency');
+        const payoutMethodSelect = document.getElementById('payoutMethod');
+        const methodDetailsDiv = document.getElementById('methodDetails');
+        const exchangeRateSpan = document.getElementById('exchangeRate');
+        const transactionsTable = document.getElementById('transactionsTable');
+        const sendMoneyBtn = document.getElementById('sendMoneyBtn');
+        const transferModal = document.getElementById('transferModal');
+        const closeModalBtn = document.getElementById('closeModal');
+        const confirmTransferBtn = document.getElementById('confirmTransferBtn');
+        const cancelTransferBtn = document.getElementById('cancelTransferBtn');
+        const transferDetailsDiv = document.getElementById('transferDetails');
+        const modalSendAmount = document.getElementById('modalSendAmount');
+        const modalReceiveAmount = document.getElementById('modalReceiveAmount');
+        const modalTotal = document.getElementById('modalTotal');
+        const modalRouting = document.getElementById('modalRouting');
+        const locationText = document.getElementById('locationText');
+        const countryFlag = document.getElementById('countryFlag');
+        const fxRatesGrid = document.getElementById('fxRatesGrid');
+        const refreshRatesBtn = document.getElementById('refreshRatesBtn');
+        const lastUpdatedSpan = document.getElementById('lastUpdated');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const dynamicTitle = document.getElementById('dynamic-title');
+
+        // ==============================
+        // INITIALIZATION
+        // ==============================
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Step 1: Detect user location
+                await detectUserLocation();
+                
+                // Step 2: Load exchange rates
+                await loadExchangeRates();
+                
+                // Step 3: Load countries list
+                await loadCountries();
+                
+                // Step 4: Initialize UI components
+                initializeUI();
+                
+                // Step 5: Start periodic updates
+                startPeriodicUpdates();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showError('Failed to initialize application. Using fallback data.');
+                initializeWithFallback();
+            }
+        });
+
+        // ==============================
+        // API FUNCTIONS
+        // ==============================
+
+        /**
+         * Detect user location using IP geolocation
+         * API: https://ipapi.co/json/ (free, no key needed)
+         */
+        async function detectUserLocation() {
+            try {
+                // TODO: Uncomment when ready to use real API
+                /*
+                const response = await fetch(API_CONFIG.IPAPI_CO);
+                if (!response.ok) throw new Error('Geolocation failed');
+                const data = await response.json();
+                
+                userData.country = data.country_name;
+                userData.currency = data.currency;
+                userCountry = data.country_code;
+                userCurrency = data.currency;
+                */
+                
+                // For demo - using Nigeria as default
+                userData.country = 'Nigeria';
+                userData.currency = 'NGN';
+                userCountry = 'NG';
+                userCurrency = 'NGN';
+                
+                updateUserLocationUI();
+                
+            } catch (error) {
+                console.warn('Using fallback location:', error);
+                // Fallback to Nigeria
+                userData.country = 'Nigeria';
+                userData.currency = 'NGN';
+                userCountry = 'NG';
+                userCurrency = 'NGN';
+                updateUserLocationUI();
+            }
+        }
+
+        /**
+         * Load real-time exchange rates
+         * API: https://api.exchangerate-api.com/v4/latest/USD
+         */
+        async function loadExchangeRates() {
+            try {
+                // TODO: Uncomment when ready to use real API
+                /*
+                const response = await fetch(API_CONFIG.EXCHANGERATE_API);
+                if (!response.ok) throw new Error('Exchange rates failed');
+                const data = await response.json();
+                
+                exchangeRates = data.rates;
+                exchangeRates.base = data.base;
+                */
+                
+                // For demo - using sample rates
+                exchangeRates = {
+                    USD: 1,
+                    EUR: 0.92,
+                    GBP: 0.79,
+                    CAD: 1.36,
+                    AUD: 1.52,
+                    NGN: 1450.75,
+                    KES: 147.50,
+                    GHS: 11.85,
+                    ZAR: 18.92,
+                    INR: 82.10,
+                    PKR: 280.50,
+                    PHP: 56.30,
+                    MXN: 18.20
+                };
+                
+                updateExchangeRateUI();
+                updateLastUpdated();
+                
+            } catch (error) {
+                console.warn('Using fallback exchange rates:', error);
+                // Fallback rates
+                exchangeRates = {
+                    USD: 1,
+                    EUR: 0.92,
+                    GBP: 0.79,
+                    NGN: 1450.75,
+                    KES: 147.50
+                };
+                updateExchangeRateUI();
+            }
+        }
+
+        /**
+         * Load countries list with their currencies
+         * API: https://restcountries.com/v3.1/all
+         */
+        async function loadCountries() {
+            try {
+                // TODO: Uncomment when ready to use real API
+                /*
+                const response = await fetch(API_CONFIG.RESTCOUNTRIES_API);
+                if (!response.ok) throw new Error('Countries list failed');
+                const countries = await response.json();
+                
+                // Process and filter countries
+                countriesList = countries
+                    .filter(c => c.currencies && Object.keys(c.currencies).length > 0)
+                    .map(c => ({
+                        code: c.cca2,
+                        name: c.name.common,
+                        currency: Object.keys(c.currencies)[0],
+                        currencyName: c.currencies[Object.keys(c.currencies)[0]].name,
+                        flag: c.cca2.toLowerCase()
+                    }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+                */
+                
+                // For demo - using sample countries
+                countriesList = [
+                    { code: 'NG', name: 'Nigeria', currency: 'NGN', currencyName: 'Nigerian Naira', flag: 'ng' },
+                    { code: 'KE', name: 'Kenya', currency: 'KES', currencyName: 'Kenyan Shilling', flag: 'ke' },
+                    { code: 'GH', name: 'Ghana', currency: 'GHS', currencyName: 'Ghanaian Cedi', flag: 'gh' },
+                    { code: 'ZA', name: 'South Africa', currency: 'ZAR', currencyName: 'South African Rand', flag: 'za' },
+                    { code: 'IN', name: 'India', currency: 'INR', currencyName: 'Indian Rupee', flag: 'in' },
+                    { code: 'PK', name: 'Pakistan', currency: 'PKR', currencyName: 'Pakistani Rupee', flag: 'pk' },
+                    { code: 'PH', name: 'Philippines', currency: 'PHP', currencyName: 'Philippine Peso', flag: 'ph' },
+                    { code: 'MX', name: 'Mexico', currency: 'MXN', currencyName: 'Mexican Peso', flag: 'mx' },
+                    { code: 'GB', name: 'United Kingdom', currency: 'GBP', currencyName: 'British Pound', flag: 'gb' },
+                    { code: 'DE', name: 'Germany', currency: 'EUR', currencyName: 'Euro', flag: 'de' },
+                    { code: 'US', name: 'United States', currency: 'USD', currencyName: 'US Dollar', flag: 'us' },
+                    { code: 'CA', name: 'Canada', currency: 'CAD', currencyName: 'Canadian Dollar', flag: 'ca' },
+                    { code: 'AU', name: 'Australia', currency: 'AUD', currencyName: 'Australian Dollar', flag: 'au' }
+                ];
+                
+                populateCountriesDropdown();
+                
+            } catch (error) {
+                console.warn('Using fallback countries list:', error);
+                // Fallback list
+                countriesList = [
+                    { code: 'NG', name: 'Nigeria', currency: 'NGN', currencyName: 'Nigerian Naira', flag: 'ng' },
+                    { code: 'KE', name: 'Kenya', currency: 'KES', currencyName: 'Kenyan Shilling', flag: 'ke' },
+                    { code: 'GH', name: 'Ghana', currency: 'GHS', currencyName: 'Ghanaian Cedi', flag: 'gh' }
+                ];
+                populateCountriesDropdown();
+            }
+        }
+
+        /**
+         * Calculate exchange rate between two currencies
+         */
+        function calculateExchangeRate(fromCurrency, toCurrency) {
+            if (!exchangeRates[fromCurrency] || !exchangeRates[toCurrency]) {
+                return 0;
+            }
+            
+            // Convert from base currency (USD) to target currency
+            const fromRate = exchangeRates[fromCurrency];
+            const toRate = exchangeRates[toCurrency];
+            
+            return toRate / fromRate;
+        }
+
+        /**
+         * Get flag emoji for country code
+         */
+        function getFlagEmoji(countryCode) {
+            const codePoints = countryCode
+                .toUpperCase()
+                .split('')
+                .map(char => 127397 + char.charCodeAt());
+            return String.fromCodePoint(...codePoints);
+        }
+
+        // ==============================
+        // UI FUNCTIONS
+        // ==============================
+
+        function updateUserLocationUI() {
+            locationText.textContent = userData.country;
+            countryFlag.className = `fi fi-${userCountry.toLowerCase()}`;
+            countryFlag.style.marginLeft = '5px';
+            
+            // Update welcome message
+            welcomeMessage.textContent = `Welcome back from ${userData.country}!`;
+            
+            // Update page title
+            dynamicTitle.textContent = `Infinite Remit | ${userData.country} - Global Cross-Border Payments`;
+            
+            // Update from currency to user's currency if available
+            if (userCurrency && userCurrency !== 'USD') {
+                const option = Array.from(fromCurrencySelect.options).find(opt => opt.value === userCurrency);
+                if (option) {
+                    fromCurrencySelect.value = userCurrency;
+                    sendCurrencySelect.value = userCurrency;
+                }
+            }
+        }
+
+        function updateExchangeRateUI() {
+            // Update main exchange rate display
+            const fromCurrency = sendCurrencySelect.value;
+            const selectedCountry = toCountrySelect.value;
+            const countryData = countriesList.find(c => c.code === selectedCountry);
+            
+            if (countryData && exchangeRates[fromCurrency] && exchangeRates[countryData.currency]) {
+                const rate = calculateExchangeRate(fromCurrency, countryData.currency);
+                exchangeRateSpan.textContent = `1 ${fromCurrency} = ${rate.toFixed(4)} ${countryData.currency}`;
+                updateReceiveAmount();
+            }
+            
+            // Update FX rates grid
+            updateFXRatesGrid();
+        }
+
+        function updateFXRatesGrid() {
+            if (!userCurrency) return;
+            
+            const popularCurrencies = ['USD', 'EUR', 'GBP', 'CAD', 'AUD'];
+            const filteredCurrencies = popularCurrencies.filter(curr => curr !== userCurrency);
+            
+            fxRatesGrid.innerHTML = '';
+            
+            filteredCurrencies.forEach(currency => {
+                const rate = calculateExchangeRate(userCurrency, currency);
+                const change = (Math.random() * 0.02 - 0.01); // Simulated change
+                
+                const card = document.createElement('div');
+                card.className = 'fx-rate-card';
+                card.innerHTML = `
+                    <div class="fx-currency-pair">
+                        <div class="fx-currency">${userCurrency}/${currency}</div>
+                        <div class="fx-flag">${getFlagEmoji(getCountryCodeByCurrency(currency))}</div>
+                    </div>
+                    <div class="fx-rate">${rate.toFixed(4)}</div>
+                    <div class="fx-change ${change >= 0 ? 'positive' : 'negative'}">
+                        <i class="fas fa-${change >= 0 ? 'caret-up' : 'caret-down'}"></i>
+                        ${Math.abs(change * 100).toFixed(2)}%
+                    </div>
+                `;
+                
+                fxRatesGrid.appendChild(card);
+            });
+        }
+
+        function getCountryCodeByCurrency(currencyCode) {
+            const currencyToCountry = {
+                'USD': 'US',
+                'EUR': 'DE',
+                'GBP': 'GB',
+                'CAD': 'CA',
+                'AUD': 'AU',
+                'NGN': 'NG',
+                'KES': 'KE',
+                'GHS': 'GH',
+                'ZAR': 'ZA',
+                'INR': 'IN',
+                'PKR': 'PK',
+                'PHP': 'PH',
+                'MXN': 'MX'
+            };
+            
+            return currencyToCountry[currencyCode] || 'US';
+        }
+
+        function populateCountriesDropdown() {
+            toCountrySelect.innerHTML = '';
+            
+            countriesList.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.code;
+                option.textContent = `${country.name} (${country.currency})`;
+                option.dataset.currency = country.currency;
+                toCountrySelect.appendChild(option);
+            });
+            
+            // Select user's country by default if available
+            if (userCountry) {
+                const userOption = Array.from(toCountrySelect.options).find(opt => opt.value === userCountry);
+                if (userOption) {
+                    toCountrySelect.value = userCountry;
+                }
+            }
+            
+            updateReceiveCurrency();
+        }
+
+        function updateReceiveCurrency() {
+            const selectedCountry = toCountrySelect.value;
+            const countryData = countriesList.find(c => c.code === selectedCountry);
+            
+            if (countryData) {
+                receiveCurrencyInput.value = countryData.currency;
+                updateExchangeRate();
+            }
+        }
+
+        function updateReceiveAmount() {
+            const sendAmount = parseFloat(sendAmountInput.value) || 0;
+            const fromCurrency = sendCurrencySelect.value;
+            const selectedCountry = toCountrySelect.value;
+            const countryData = countriesList.find(c => c.code === selectedCountry);
+            
+            if (countryData && exchangeRates[fromCurrency] && exchangeRates[countryData.currency]) {
+                const rate = calculateExchangeRate(fromCurrency, countryData.currency);
+                const receiveAmount = sendAmount * rate;
+                
+                receiveAmountInput.value = receiveAmount.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            lastUpdatedSpan.textContent = now.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function initializeUI() {
+            // Populate transactions table
+            populateTransactionsTable();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Initialize method details
+            updateMethodDetails();
+        }
+
+        function initializeWithFallback() {
+            // Initialize with basic data
+            userData.country = 'Nigeria';
+            userData.currency = 'NGN';
+            userCountry = 'NG';
+            userCurrency = 'NGN';
+            
+            exchangeRates = {
+                USD: 1,
+                EUR: 0.92,
+                GBP: 0.79,
+                NGN: 1450.75
+            };
+            
+            countriesList = [
+                { code: 'NG', name: 'Nigeria', currency: 'NGN', currencyName: 'Nigerian Naira', flag: 'ng' },
+                { code: 'KE', name: 'Kenya', currency: 'KES', currencyName: 'Kenyan Shilling', flag: 'ke' }
+            ];
+            
+            updateUserLocationUI();
+            populateCountriesDropdown();
+            updateExchangeRateUI();
+            initializeUI();
+        }
+
+        function setupEventListeners() {
+            // Form input listeners
+            sendAmountInput.addEventListener('input', updateReceiveAmount);
+            sendCurrencySelect.addEventListener('change', () => {
+                fromCurrencySelect.value = sendCurrencySelect.value;
+                updateExchangeRate();
+            });
+            fromCurrencySelect.addEventListener('change', () => {
+                sendCurrencySelect.value = fromCurrencySelect.value;
+                updateExchangeRate();
+            });
+            toCountrySelect.addEventListener('change', () => {
+                updateReceiveCurrency();
+                updateExchangeRate();
+            });
+            payoutMethodSelect.addEventListener('change', updateMethodDetails);
+            
+            // Refresh rates button
+            refreshRatesBtn.addEventListener('click', async () => {
+                refreshRatesBtn.classList.add('loading');
+                try {
+                    await loadExchangeRates();
+                    showNotification('Exchange rates updated successfully');
+                } catch (error) {
+                    showError('Failed to update rates');
+                } finally {
+                    refreshRatesBtn.classList.remove('loading');
+                }
+            });
+            
+            // Send money button
+            sendMoneyBtn.addEventListener('click', showTransferModal);
+            
+            // Modal buttons
+            closeModalBtn.addEventListener('click', () => transferModal.classList.remove('active'));
+            cancelTransferBtn.addEventListener('click', () => transferModal.classList.remove('active'));
+            confirmTransferBtn.addEventListener('click', processTransfer);
+            
+            // Close modal when clicking outside
+            transferModal.addEventListener('click', (e) => {
+                if (e.target === transferModal) {
+                    transferModal.classList.remove('active');
+                }
+            });
+            
+            // Menu item clicks
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Nav link clicks
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function updateMethodDetails() {
+            const method = payoutMethodSelect.value;
+            const templates = {
+                "bank": `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Bank Name</label>
+                            <input type="text" class="form-control" placeholder="Enter bank name" id="bankName">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Account Number</label>
+                            <input type="text" class="form-control" placeholder="Enter account number" id="accountNumber">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Routing/Swift Code</label>
+                            <input type="text" class="form-control" placeholder="Enter routing code" id="routingCode">
+                        </div>
+                    </div>
+                `,
+                "mobile": `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Mobile Network</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="mobileNetwork">
+                                    <option value="mpesa">M-Pesa (Kenya)</option>
+                                    <option value="mtn">MTN Mobile Money</option>
+                                    <option value="airtel">Airtel Money</option>
+                                    <option value="orange">Orange Money</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" placeholder="Enter phone number with country code" id="mobileNumber">
+                        </div>
+                    </div>
+                `,
+                "wallet": `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Wallet Provider</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="walletProvider">
+                                    <option value="paypal">PayPal</option>
+                                    <option value="paytm">PayTM</option>
+                                    <option value="alipay">Alipay</option>
+                                    <option value="skrill">Skrill</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Wallet ID/Email</label>
+                            <input type="text" class="form-control" placeholder="Enter wallet ID or email" id="walletId">
+                        </div>
+                    </div>
+                `,
+                "cash": `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Cash Pickup Network</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="cashNetwork">
+                                    <option value="westernunion">Western Union</option>
+                                    <option value="moneygram">MoneyGram</option>
+                                    <option value="ria">Ria Money Transfer</option>
+                                    <option value="worldremit">WorldRemit</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pickup Location</label>
+                            <input type="text" class="form-control" placeholder="Enter city for pickup" id="pickupLocation">
+                        </div>
+                    </div>
+                `
+            };
+            
+            methodDetailsDiv.innerHTML = templates[method] || '';
+        }
+
+        // ==============================
+        // TRANSACTION FUNCTIONS
+        // ==============================
+
+        const sampleTransactions = [
+            { id: "TX785432", date: "2023-10-15", recipient: "Adama Diallo", amount: "$500 → 302,500 XOF", destination: "Senegal", status: "completed", route: "Thunes → Wave" },
+            { id: "TX785431", date: "2023-10-14", recipient: "Maria Garcia", amount: "$1,200 → 21,840 MXN", destination: "Mexico", status: "completed", route: "Wise → BBVA" },
+            { id: "TX785430", date: "2023-10-14", recipient: "Rajesh Kumar", amount: "$350 → 28,700 INR", destination: "India", status: "pending", route: "Nium → UPI" },
+            { id: "TX785429", date: "2023-10-13", recipient: "Chinwe Okafor", amount: "$750 → 1,088,250 NGN", destination: "Nigeria", status: "completed", route: "Flutterwave" }
+        ];
+
+        function populateTransactionsTable() {
+            transactionsTable.innerHTML = '';
+            
+            sampleTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                
+                let statusClass = '';
+                switch(transaction.status) {
+                    case 'completed': statusClass = 'status-completed'; break;
+                    case 'pending': statusClass = 'status-pending'; break;
+                    case 'processing': statusClass = 'status-processing'; break;
+                }
+                
+                row.innerHTML = `
+                    <td><strong>${transaction.id}</strong></td>
+                    <td>${transaction.date}</td>
+                    <td>${transaction.recipient}</td>
+                    <td><strong>${transaction.amount}</strong></td>
+                    <td>${transaction.destination}</td>
+                    <td><span class="status-badge ${statusClass}">${transaction.status}</span></td>
+                    <td><small>${transaction.route}</small></td>
+                `;
+                
+                transactionsTable.appendChild(row);
+            });
+        }
+
+        function showTransferModal() {
+            // Validate form
+            const sendAmount = parseFloat(sendAmountInput.value);
+            const recipientName = document.getElementById('recipientName').value;
+            
+            if (!sendAmount || sendAmount <= 0) {
+                showError('Please enter a valid amount to send.');
+                return;
+            }
+            
+            if (!recipientName.trim()) {
+                showError('Please enter recipient name.');
+                return;
+            }
+            
+            // Get form values
+            const fromCurrency = sendCurrencySelect.value;
+            const toCountry = toCountrySelect.value;
+            const countryData = countriesList.find(c => c.code === toCountry);
+            
+            if (!countryData) {
+                showError('Please select a destination country.');
+                return;
+            }
+            
+            // Calculate amounts
+            const rate = calculateExchangeRate(fromCurrency, countryData.currency);
+            const receiveAmount = sendAmount * rate;
+            
+            // Populate modal details
+            transferDetailsDiv.innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div style="font-size: 1.5rem; font-weight: 600;">${sendAmount.toFixed(2)} ${fromCurrency}</div>
+                    <div style="font-size: 0.9rem; color: var(--gray); margin-bottom: 0.5rem;">to</div>
+                    <div style="font-size: 1.5rem; font-weight: 600; color: var(--success);">${receiveAmount.toLocaleString(undefined, {minimumFractionDigits: 2})} ${countryData.currency}</div>
+                    <div style="margin-top: 0.5rem; color: var(--gray);">
+                        ${recipientName} • ${countryData.name}
+                    </div>
+                </div>
+            `;
+            
+            modalSendAmount.textContent = `${sendAmount.toFixed(2)} ${fromCurrency}`;
+            modalReceiveAmount.textContent = `${receiveAmount.toLocaleString(undefined, {minimumFractionDigits: 2})} ${countryData.currency}`;
+            modalTotal.textContent = `${sendAmount.toFixed(2)} ${fromCurrency}`;
+            
+            // Show routing info
+            const routingOptions = getRoutingOptions(toCountry, sendAmount);
+            if (routingOptions.length > 0) {
+                modalRouting.innerHTML = `
+                    <strong>${routingOptions[0].provider}</strong><br>
+                    Fee: ${routingOptions[0].fee} • Speed: ${routingOptions[0].speed} • Reliability: ${routingOptions[0].reliability}
+                `;
+            }
+            
+            // Show modal
+            transferModal.classList.add('active');
+        }
+
+        function getRoutingOptions(countryCode, amount) {
+            // TODO: Replace with real API call to your backend
+            /*
+            // Example API call:
+            // fetch(`${API_CONFIG.BACKEND_API}/routing-options?country=${countryCode}&amount=${amount}`)
+            */
+            
+            // Sample routing options
+            const routingMap = {
+                "NG": [
+                    { provider: "Flutterwave", fee: "0.5%", speed: "Instant", reliability: "99.9%" },
+                    { provider: "Wise", fee: "0.7%", speed: "1-2 hours", reliability: "99.8%" },
+                    { provider: "Thunes", fee: "0.6%", speed: "Instant", reliability: "99.5%" }
+                ],
+                "KE": [
+                    { provider: "MFS Africa → M-Pesa", fee: "1.0%", speed: "Instant", reliability: "99.9%" },
+                    { provider: "Thunes", fee: "1.2%", speed: "Instant", reliability: "99.7%" }
+                ],
+                "default": [
+                    { provider: "Wise", fee: "0.7%", speed: "1-2 hours", reliability: "99.8%" },
+                    { provider: "CurrencyCloud", fee: "0.8%", speed: "1-3 hours", reliability: "99.7%" }
+                ]
+            };
+            
+            return routingMap[countryCode] || routingMap.default;
+        }
+
+        async function processTransfer() {
+            // Show processing state
+            confirmTransferBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            confirmTransferBtn.disabled = true;
+            
+            try {
+                // TODO: Replace with real API call to your backend
+                /*
+                const transferData = {
+                    fromCurrency: sendCurrencySelect.value,
+                    toCountry: toCountrySelect.value,
+                    amount: parseFloat(sendAmountInput.value),
+                    recipientName: document.getElementById('recipientName').value,
+                    // Add other form data
+                };
+                
+                const response = await fetch(`${API_CONFIG.BACKEND_API}/transfers/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_CONFIG.BACKEND_TOKEN}`
+                    },
+                    body: JSON.stringify(transferData)
+                });
+                
+                if (!response.ok) throw new Error('Transfer failed');
+                const result = await response.json();
+                */
+                
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Success
+                confirmTransferBtn.innerHTML = '<i class="fas fa-check"></i> Transfer Successful!';
+                confirmTransferBtn.style.background = 'var(--success)';
+                
+                // Close modal and show success
+                setTimeout(() => {
+                    transferModal.classList.remove('active');
+                    confirmTransferBtn.innerHTML = '<i class="fas fa-lock"></i> Confirm & Send';
+                    confirmTransferBtn.style.background = '';
+                    confirmTransferBtn.disabled = false;
+                    
+                    showNotification('Transfer initiated successfully! Money will arrive in 1-2 hours.');
+                    
+                    // Refresh transactions
+                    // In real app: fetchLatestTransactions();
+                    
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Transfer error:', error);
+                confirmTransferBtn.innerHTML = '<i class="fas fa-lock"></i> Confirm & Send';
+                confirmTransferBtn.disabled = false;
+                showError('Transfer failed. Please try again.');
+            }
+        }
+
+        // ==============================
+        // UTILITY FUNCTIONS
+        // ==============================
+
+        function startPeriodicUpdates() {
+            // Update exchange rates every 60 seconds
+            setInterval(async () => {
+                try {
+                    await loadExchangeRates();
+                } catch (error) {
+                    console.warn('Periodic update failed:', error);
+                }
+            }, 60000);
+        }
+
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--success);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: var(--border-radius);
+                box-shadow: var(--box-shadow);
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+            
+            // Add CSS for animations
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function showError(message) {
+            // Create error notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--danger);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: var(--border-radius);
+                box-shadow: var(--box-shadow);
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>

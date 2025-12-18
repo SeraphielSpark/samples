@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our Services - CreatorsAI</title>    
+    
+    <meta name="description" content="CreatorsAI empowers individuals and businesses to work smarter, create faster, and scale their brands using the power of artificial intelligence.">
+    <meta name="keywords" content="AI services, custom GPT, AI content, AI website, AI automation, CreatorsAI">
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut icon" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12; /* Deep Navy/Black */
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7; /* Electric Purple */
+            --error-red: #f87171; /* Tailwind Red-400 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom-color: var(--border-color);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+        
+        /* Cards */
+        .service-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer; /* Added cursor */
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.2);
+        }
+
+        /* Responsive adjustments from index.html */
+        @media screen and (max-width: 800px) {
+            .lg-b{
+                font-size: 0.8rem !important;
+                padding: 8px 16px !important;
+                text-align: center;
+            }
+        }
+        
+        /* Auth Modals Styles */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .auth-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 90%;
+            max-width: 450px; /* Increased max-width for form */
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .auth-modal.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: color 0.2s ease;
+        }
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+        }
+        .modal-input {
+            width: 100%;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+        /* Style for locked inputs */
+        .modal-input:read-only {
+            background-color: #0B0B12;
+            opacity: 0.7;
+            cursor: not-allowed;
+            border-color: #2a2a33;
+        }
+        .modal-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .modal-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-top: 1.5rem;
+        }
+        .modal-switch {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .modal-switch span {
+            color: var(--accent-purple);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .auth-error-msg {
+            color: var(--error-red); 
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        /* --- NEW PRICE VALIDATION STYLES --- */
+        .price-error-msg {
+            display: none;
+            color: var(--error-red);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        .modal-input.input-error {
+            border-color: var(--error-red);
+            box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.4);
+        }
+        /* Hide number input spinners for a cleaner look */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<header id="main-header" class="header fixed top-0 left-0 	right-0 z-20 border-b border-transparent" style="display: flex; justify-content: flex-end; padding-top: 20px;">
+    <div style="width:100%; display:grid; grid-template-columns:1fr 1fr;"> 	
+    <div class="" style="display:flex; justify-content:start; align-items:start;">
+        <a href="index.html" class="flex items-center space-x-2">
+            <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+        </a>
+    </div>
+
+    <div style="display: grid; place-content: end;place-items: end; padding-right: 20px;"> 	
+        <a href="https://calendly.com/hello-creatorsai/30min?" class=" md:inline-block btn btn-secondary px-5 py-2" style="background-color: rgba(255, 255, 255, 0.12);">
+            Let's Build
+        </a>
+    </div>
+    </div>	
+</header>
+<main>
+
+    <section id="hero-services" class="py-32 sm:py-48 text-center fade-in">
+        <div class="max-w-3xl mx-auto px-6">
+            <h1 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">
+                Making creation effortless.
+                <br>
+                Making automation natural.
+            </h1>
+            <p class="mt-6 text-lg text-text-secondary leading-relaxed">
+                Book a discovery call or select to submit an inquiry so we can tailor your experience to your goals.
+            </p>
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="https://calendly.com/hello-creatorsai/30min?" target="_blank" class="btn btn-primary px-8 py-3 w-full sm:w-auto">Book a Free 30-Minute Discovery Call</a>
+                <a href="#our-services" class="btn btn-secondary px-8 py-3 w-full sm:w-auto">Explore Services</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="our-services" class="py-20 sm:py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Core AI Services</h2>
+                <p class="mt-4 text-lg text-text-secondary">AI-powered solutions, tailored for you. From concept to completion, we integrate intelligent tools to amplify your brand and workflow.</p>
+            </div>
+            
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="service-card p-6" data-service-name="Custom GPT Creation" data-service-price="Starting at $249" data-base-price="249">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-brain text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">Custom GPT Creation</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $249</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Bring your ideas to life with your own branded AI assistant. We build personal, business, and educational GPTs aligned with your tone, goals, and use cases.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Content Creation & Management" data-service-price="Starting at $99+" data-base-price="99">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-pencil text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Content Creation & Management</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $99+</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Get tailored social media posts, captions, hashtags, and visuals powered by AI.</p>
+                        <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                            <li><strong>AI Content Kit ($99+):</strong> We create your content, you post it.</li>
+                            <li><strong>AI Content Manager ($299+):</strong> We create and post for you.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="Brand & Website Creation" data-service-price="Starting at $299" data-base-price="299">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-globe text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">Brand & Website Creation</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $299</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Launch your brand in days, not months. Includes AI-enhanced website design, copywriting, SEO optimization, and brand voice creation.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Visuals & Media Generation" data-service-price="Starting at $79" data-base-price="79">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-camera-retro text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Visuals & Media Generation</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $79</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Turn your ideas into hyper-realistic visuals. Perfect for product photography, portraits, and social campaigns.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Workflow Setup" data-service-price="Starting at $199" data-base-price="199">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-gear text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Workflow Setup</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $199</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Automate lead generation, onboarding, and support using intelligent AI workflows and integrations.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Coaching & Training" data-service-price="Starting at $99/session" data-base-price="99">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-chalkboard-user text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Coaching & Training</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $99/session</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Learn to use AI tools with confidence. Our 1:1 coaching helps you apply AI to your business, creative projects, or professional growth.</p>
+                    </div>
+                </div>
+                
+                <div class="service-card p-6" data-service-name="Digital Product Creation" data-service-price="Starting at $179" data-base-price="179">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-book-open text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">Digital Product Creation</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $179</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Turn your ideas into eBooks, courses, or templates powered by AI. Includes concept refinement, content creation, and layout guidance.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="ai-creative-studio" class="py-20 sm:py-32 bg-bg-card">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">AI Creative Studio</h2>
+                <p class="mt-4 text-lg text-text-secondary">On-demand creative assets, powered by AI. Fast, affordable, and perfectly on-brand.</p>
+            </div>
+            
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="service-card p-6" data-service-name="AI Flyers & Promo Materials" data-service-price="Starting at $49" data-base-price="49">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-wand-magic-sparkles text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Flyers & Promo Materials</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $49</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Eye-catching, on-brand flyers, posters, and digital promo banners generated using AI design tools.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Logo Design & Brand Kit" data-service-price="Starting at $59" data-base-price="59">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-palette text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Logo Design & Brand Kit</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $59</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Your brand identity, created in minutes. Includes logo concepts, color palette, and font recommendations.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Zoom & Virtual Backgrounds" data-service-price="Starting at $39" data-base-price="39">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-desktop text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Zoom & Virtual Backgrounds</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $39</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Professional or creative virtual backgrounds for Zoom, Teams, or StreamYard. Includes static and animated options.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Video Intros & Outros" data-service-price="Starting at $79" data-base-price="79">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-video text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Video Intros & Outros</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $79</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Custom branded video intros/outros for YouTube, reels, and presentations. Includes AI voiceover and music.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Business Card & Signature" data-service-price="Starting at $39" data-base-price="39">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-id-card text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Business Card & Signature Design</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $39</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Minimal, digital-ready business cards or branded email signatures with QR integration.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Presentation Decks" data-service-price="Starting at $89" data-base-price="89">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-file-powerpoint text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Presentation Decks & Pitch Slides</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $89</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Professional slides created with AI design and storytelling tools. Includes editable PowerPoint or Google Slides files.</p>
+                    </div>
+                </div>
+                
+                <div class="service-card p-6" data-service-name="AI Resume & Portfolio Design" data-service-price="Starting at $59" data-base-price="59">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-file-lines text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Resume & Portfolio Design</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $59</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Modern, keyword-optimized resumes and digital portfolios for professionals and creators.</p>
+                    </div>
+                </div>
+                
+                <div class="service-card p-6" data-service-name="AI Podcast & Channel Branding" data-service-price="Starting at $49" data-base-price="49">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-podcast text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Podcast & Channel Branding</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $49</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">High-impact podcast covers, YouTube banners, and thumbnails optimized for clicks.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Templates for Canva & Notion" data-service-price="Starting at $69" data-base-price="69">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-table-list text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Templates for Canva & Notion</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $69</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Ready-to-use templates for planning, journaling, or managing content — created with AI precision.</p>
+                    </div>
+                </div>
+
+                <div class="service-card p-6" data-service-name="AI Copy Boosters & Branding Packs" data-service-price="Starting at $99" data-base-price="99">
+                    <div class="flex-shrink-0">
+                        <span class="text-3xl"><i class="fa-solid fa-pen-nib text-accent-purple"></i></span>
+                        <h3 class="font-grotesk text-xl font-semibold mt-4">AI Copy Boosters & Branding Packs</h3>
+                        <p class="mt-1 text-accent-purple">Starting at $99</p>
+                    </div>
+                    <div class="flex-grow mt-4">
+                        <p class="text-text-secondary">Need words that work? We craft your slogans, taglines, bios, and short-form brand stories with AI-powered creativity.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="custom-requests" class="py-20 sm:py-32">
+        <div class="max-w-3xl mx-auto px-6 text-center">
+            <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Your imagination is our blueprint.</h2>
+            <p class="mt-4 text-lg text-text-secondary">If you can imagine it, we can build it.<br>Even if you don’t see it listed, tell us what you’re dreaming of, and we’ll bring it to life with the power of AI.</p>
+            <div class="mt-10">
+                <a href="mailto:hello@creatorsai.ai?subject=Custom%20AI%20Project%20Inquiry" class="btn btn-primary px-8 py-3">Pitch Your Idea</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="why-choose-us" class="py-20 sm:py-32 bg-bg-card">
+        <div class="max-w-3xl mx-auto px-6 text-center">
+            <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Why Choose Creators AI</h2>
+            <p class="mt-4 text-lg text-text-secondary">We're more than just a service; we're your AI co-pilot.</p>
+            <ul class="mt-10 space-y-4 max-w-lg mx-auto text-left">
+                <li class="flex items-start space-x-3">
+                    <span class="flex-shrink-0 mt-1"><i class="fa-solid fa-check text-accent-purple"></i></span>
+                    <span class="text-lg text-text-primary">Human creativity meets artificial intelligence</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                    <span class="flex-shrink-0 mt-1"><i class="fa-solid fa-check text-accent-purple"></i></span>
+                    <span class="text-lg text-text-primary">Personalized approach — no tech overwhelm</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                    <span class="flex-shrink-0 mt-1"><i class="fa-solid fa-check text-accent-purple"></i></span>
+                    <span class="text-lg text-text-primary">Fast turnaround with consistent quality</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                    <span class="flex-shrink-0 mt-1"><i class="fa-solid fa-check text-accent-purple"></i></span>
+                    <span class="text-lg text-text-primary">Transparent pricing and collaboration from start to finish</span>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="final-cta" class="py-20 px-6 text-center">
+        <div class="max-w-xl mx-auto">
+            <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+                Ready to make creation effortless?
+            </h2>
+            <p class="mt-4 text-lg text-text-secondary">
+                Let’s build something smart, beautiful, and uniquely yours.
+            </p>
+            
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="https://calendly.com/hello-creatorsai/30min?" target="_blank" class="btn btn-primary px-8 py-3 w-full sm:w-auto">Book a Free Consultation</a>
+                <a href="mailto:hello@creatorsai.ai?subject=Quote%20Request%20from%20Website" class="btn btn-secondary px-8 py-3 w-full sm:w-auto">Get a Quote</a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer id="footer" class="bg-bg-dark  border-border-color mt-0"> <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+    
+    <div class="mt-10">
+        <a 
+          href="https://calendly.com/hello-creatorsai/30min?"  target="_blank" 
+          class="btn btn-primary px-8 py-3"
+        >
+          Book a Call With Us
+        </a>
+    </div>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="blog.html" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="services.html" class="text-text-secondary hover:text-text-primary transition">Services</a>
+      <a href="mailto:hello@creatorsai.ai?subject=Inquiry%20from%20Your%20Website&body=Hello,%0A%0AI%20am%20interested%20in%20your%20services..." class="text-text-secondary hover:text-text-primary transition">Contact</a>
+
+    </div>
+
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://www.facebook.com/share/17e9yUmpFm/" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://www.instagram.com/thecreators_ai?igsh=MW85MzB4anEwazZkbw==" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://www.linkedin.com/company/thecreatorsai/about/?viewAsMember=true" target="_blank" class="text-text-secondary hover:text-[#0077B5] transition">
+        <i class="fab fa-linkedin-in"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+
+<div id="service-request-modal" class="auth-modal">
+    <div class="modal-content">
+        <i class="fa-solid fa-times modal-close-btn" data-modal="service-request-modal"></i>
+        <h2 class="font-grotesk text-2xl font-bold text-center">Service Request</h2>
+        <p class="text-center text-text-secondary mt-2">Let's get started on your request.</p>
+        
+        <form id="service-request-form" class="mt-6" novalidate>
+            <div>
+                <label for="service-email" class="font-medium text-sm">Your Email *</label>
+                <input type="email" id="service-email" class="modal-input" required>
+            </div>
+            
+            <div class="mt-4">
+                <label for="service-name" class="font-medium text-sm">Selected Service</label>
+                <input type="text" id="service-name" class="modal-input" readonly>
+            </div>
+
+
+            <div class="mt-4">
+                <label for="service-description" class="font-medium text-sm">Tell us more about your needs...</label>
+                <textarea id="service-description" class="modal-input modal-textarea" placeholder="e.g., 'I need a website for my coaching business...'"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary modal-btn">
+                Send and Book a Call
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<div id="login-modal" class="auth-modal">
+    <div class="modal-content">
+        <i class="fa-solid fa-times modal-close-btn" data-modal="login-modal"></i>
+        <h2 class="font-grotesk text-2xl font-bold text-center">Welcome Back</h2>
+        <p class="text-center text-text-secondary mt-2">Log in to access your history.</p>
+        <form id="login-form" class="mt-6">
+            <div>
+                <label for="login-email" class="font-medium text-sm">Email</label>
+                <input type="email" id="login-email" class="modal-input" required>
+            </div>
+            <div class="mt-4">
+                <label for="login-password" class="font-medium text-sm">Password</label>
+                <input type="password" id="login-password" class="modal-input" required>
+            </div>
+            <p id="auth-error-msg-login" class="auth-error-msg"></p>
+            <button type="submit" class="btn btn-primary modal-btn">
+                Log In
+            </button>
+        </form>
+        <p class="modal-switch">Don't have an account? <span data-switch="signup-modal">Sign Up</span></p>
+    </div>
+</div>
+
+<div id="signup-modal" class="auth-modal">
+    <div class="modal-content">
+        <i class="fa-solid fa-times modal-close-btn" data-modal="signup-modal"></i>
+        <h2 class="font-grotesk text-2xl font-bold text-center">Create Account</h2>
+        <p class="text-center text-text-secondary mt-2">Save your creations and history.</p>
+        <form id="signup-form" class="mt-6">
+            <div>
+                <label for="signup-email" class="font-medium text-sm">Email</label>
+                <input type="email" id="signup-email" class="modal-input" required>
+            </div>
+            <div class="mt-4">
+                <label for="signup-password" class="font-medium text-sm">Password</label>
+                <input type="password" id="signup-password" class="modal-input" required minlength="6">
+            </div>
+            <p id="auth-error-msg-signup" class="auth-error-msg"></p>
+            <button type="submit" class="btn btn-primary modal-btn">
+                Sign Up
+            </button>
+        </form>
+        <p class="modal-switch">Already have an account? <span data-switch="login-modal">Log In</span></p>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sticky header
+        const header = document.getElementById('main-header');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            });
+        }
+        
+        // --- NEW SERVICE MODAL LOGIC with PRICE VALIDATION ---
+
+        const serviceCards = document.querySelectorAll('.service-card');
+        const serviceModal = document.getElementById('service-request-modal');
+        const serviceForm = document.getElementById('service-request-form');
+        const serviceNameInput = document.getElementById('service-name');
+        const serviceEmailInput = document.getElementById('service-email');
+        const serviceDescriptionInput = document.getElementById('service-description');
+
+        let currentMinPrice = 0; // Stores the min price for the currently open modal
+
+        // Open modal on card click
+        serviceCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const serviceName = card.dataset.serviceName;
+                const basePrice = Number(card.dataset.basePrice);
+
+                // Store the base price for validation
+                currentMinPrice = basePrice; 
+
+                // Populate form fields
+                serviceNameInput.value = serviceName;
+
+                // Update error message dynamically
+
+                // Reset any previous validation errors
+                
+                serviceModal.classList.add('active');
+            });
+        });
+
+        // Real-time price validation as user types
+
+        
+        // Form submission logic
+        serviceForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Final validation check before submitting
+            const email = serviceEmailInput.value;
+            const service = serviceNameInput.value;
+            const description = serviceDescriptionInput.value;
+            const recipient = 'hello@creatorsai.ai';
+            const subject = `Service Request: ${service}`;
+            
+            // Updated email body
+            const body = `
+New Service Request from ${email}:
+--------------------------------
+Client Email: ${email}
+Selected Service: ${service}
+
+Client Needs:
+${description}
+            `;
+
+            // 1. Create and trigger the mailto link
+            const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
+
+            // 2. Open Calendly in a new tab after a short delay
+            setTimeout(() => {
+                window.open('https://calendly.com/hello-creatorsai/30min?', '_blank');
+            }, 1000); // 1-second delay
+
+            // 3. Close the modal and reset the form
+            serviceModal.classList.remove('active');
+            serviceForm.reset();
+        });
+
+
+        // --- GENERIC MODAL CLOSE LOGIC (for all modals) ---
+
+        const allModals = document.querySelectorAll('.auth-modal');
+        const closeButtons = document.querySelectorAll('.modal-close-btn');
+
+        // Close modal with the 'X' button
+        closeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const modalId = button.dataset.modal;
+                document.getElementById(modalId).classList.remove('active');
+            });
+        });
+
+        // Close modal by clicking outside
+        allModals.forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+    });
+</script>
+
+<script src="auth.js"></script> </body>
+</html>

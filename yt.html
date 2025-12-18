@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Site Video Downloader</title>
+    <style>
+:root {
+    --primary: #ff0000;
+    --primary-dark: #cc0000;
+    --secondary: #282828;
+    --light: #f9f9f9;
+    --dark: #222;
+    --gray: #666;
+    --light-gray: #e0e0e0;
+    --border-radius: 8px;
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+    --font-inter: 'Inter', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-inter);
+}
+
+body {
+    background-color: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* Header Styles */
+header {
+    height: 70px;
+    width: 100%;
+    background-color: var(--secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 1.5rem;
+    box-shadow: var(--box-shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 1rem;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    font-size: 0.9rem;
+}
+
+nav a:hover {
+    color: var(--primary);
+}
+
+/* Main Content Styles */
+main {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    text-align: center;
+}
+
+.hero {
+    margin-bottom: 2rem;
+    padding: 1rem;
+}
+
+.hero img {
+    height: 120px;
+    margin-bottom: 1rem;
+    object-fit: contain;
+    /* Adding rounded corners to the image */
+    border-radius: var(--border-radius); 
+}
+
+.hero h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    color: var(--dark);
+}
+
+.hero p {
+    color: var(--gray);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Search Box Styles */
+.search-box {
+    display: flex;
+    margin: 2rem auto;
+    border: 2px solid var(--primary);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    max-width: 600px;
+    width: 100%;
+    background: white;
+    box-shadow: var(--box-shadow); /* Added shadow for depth */
+}
+
+.search-box input {
+    flex: 1;
+    padding: 1rem;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    min-width: 0;
+}
+
+.search-box button {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 0 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.search-box button:hover {
+    background-color: var(--primary-dark);
+}
+
+/* Notification Box Styles */
+.message-box {
+    font-size: 0.95rem;
+    font-weight: 600;
+    word-break: break-word;
+    margin: 1.5rem auto 0;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    max-width: 600px;
+}
+.message-box.error {
+    background-color: #ffeaea; /* Light Red */
+    color: var(--primary-dark); /* Dark Red */
+    border: 1px solid var(--primary);
+}
+.message-box.success {
+    background-color: #eaffea; /* Light Green */
+    color: #008000; /* Dark Green */
+    border: 1px solid #00c000;
+}
+.message-box.info {
+    background-color: #eaefff; /* Light Blue */
+    color: #0000cc; /* Dark Blue */
+    border: 1px solid #0000ff;
+}
+
+
+/* Preview Section Styles */
+.preview-section {
+    display: none;
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--box-shadow);
+    margin-top: 2rem;
+    text-align: left;
+    width: 100%;
+}
+
+.preview-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.thumbnail-container {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.thumbnail {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    aspect-ratio: 16/9;
+    border-radius: var(--border-radius);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.video-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.video-info h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.4rem; /* Slightly larger title */
+    word-break: break-word;
+    color: var(--secondary);
+}
+
+.video-meta {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+/* Options Styles */
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1rem;
+}
+
+select {
+    padding: 0.8rem;
+    border: 1px solid var(--light-gray);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    background-color: var(--light);
+    width: 100%;
+    transition: var(--transition);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+select:focus {
+    border-color: var(--primary);
+    outline: 2px solid rgba(255, 0, 0, 0.2);
+    background-color: white;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: -0.8rem;
+    font-size: 0.95rem;
+    color: var(--dark);
+    display: block; /* Ensures label takes full width */
+    text-align: left;
+}
+
+/* Button Styles */
+.btn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Loading Spinner */
+.loading {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    margin: 2rem 0;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255, 0, 0, 0.1);
+    border-radius: 50%;
+    border-top-color: var(--primary);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    header {
+        padding: 0 1rem;
+        height: 60px;
+    }
+    
+    .logo {
+        font-size: 1.3rem;
+    }
+    
+    nav ul {
+        gap: 0.7rem;
+    }
+    
+    nav a {
+        font-size: 0.8rem;
+    }
+    
+    .hero img {
+        height: 100px;
+    }
+    
+    .hero h1 {
+        font-size: 1.5rem;
+    }
+    
+    .hero p {
+        font-size: 1rem;
+    }
+    
+    .search-box {
+        margin: 1.5rem auto;
+    }
+    
+    .search-box input {
+        padding: 0.8rem;
+        font-size: 0.9rem;
+    }
+    
+    .search-box button {
+        padding: 0 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .preview-section {
+        padding: 1rem;
+    }
+    
+    .thumbnail-container {
+        gap: 1rem;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .thumbnail {
+        max-width: 100%;
+    }
+    
+    .video-info {
+        text-align: center;
+    }
+
+    .options {
+        gap: 1rem;
+    }
+    
+    select {
+        padding: 0.7rem;
+    }
+    
+    .btn {
+        padding: 0.8rem;
+    }
+
+    label {
+        text-align: center;
+    }
+}
+
+/* Small Mobile Devices */
+@media (max-width: 480px) {
+    header {
+        flex-direction: column;
+        height: auto;
+        padding: 0.5rem;
+    }
+    
+    .logo {
+        margin-bottom: 0.5rem;
+    }
+    
+    nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .hero img {
+        height: 80px;
+    }
+    
+    .hero h1 {
+        font-size: 1.3rem;
+    }
+    
+    .search-box {
+        flex-direction: column;
+        border-radius: var(--border-radius);
+    }
+    
+    .search-box input {
+        border-bottom: 1px solid var(--light-gray);
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+    }
+    
+    .search-box button {
+        padding: 0.8rem;
+        border-radius: 0 0 var(--border-radius) var(--border-radius);
+    }
+    
+    .preview-section {
+        padding: 0.8rem;
+    }
+    .message-box {
+        margin-top: 1rem;
+    }
+
+    .video-info {
+        min-width: unset; /* Override fixed width */
+    }
+}
+</style>
+</head>
+<body>
+    <header>
+        <div class="logo">Stream<span>Downloader</span> Pro</div>
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <div class="hero">
+            <img src="https://placehold.co/120x120/ff0000/ffffff?text=Video" alt="Video Downloader Logo">
+            <h1>Download Videos & Music from Hundreds of Sites</h1>
+            <p>Fast, free, and easy multi-site stream extractor</p>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="videoURL" placeholder="Paste Video URL (YouTube, Vimeo, etc.)...">
+            <button id="fetchBtn">Search</button>
+        </div>
+        
+        <!-- Notification Box replaces alerts -->
+        <div id="notificationBox" class="message-box" style="display:none;"></div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+        </div>
+        
+        <div class="preview-section" id="preview-section">
+            <div class="preview-card">
+                <div class="thumbnail-container">
+                    <img id="thumbnail" class="thumbnail" src="" onerror="this.src='https://placehold.co/320x180/e0e0e0/555?text=Loading...'" alt="Video thumbnail">
+                    <div class="video-info">
+                        <h3 id="video-title"></h3>
+                        <div class="video-meta" id="video-meta"></div>
+                    </div>
+                </div>
+                
+                <div class="options">
+                    <label for="format-select">Select Format (Quality/Container):</label>
+                    <select id="format-select"></select>
+                    
+                    <label for="type-select">Save As:</label>
+                    <select id="type-select">
+                        <option value="video">Video (MP4, WEBM, etc.)</option>
+                        <option value="mp3">Audio (MP3)</option>
+                    </select>
+                    
+                    <button class="btn" id="downloadBtn" disabled>Download</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<script>
+    // **CRITICAL:** API Base URL for the Flask backend
+    const API_BASE ='http://127.0.0.1:8000'; 
+    const CACHE_KEY = 'lastVideoInfo';
+
+    // --- DOM Elements ---
+    const fetchBtn = document.getElementById('fetchBtn');
+    const urlInput = document.getElementById('videoURL');
+    const previewSection = document.getElementById('preview-section');
+    const thumbnail = document.getElementById('thumbnail');
+    const titleEl = document.getElementById('video-title');
+    const metaEl = document.getElementById('video-meta');
+    const formatSelect = document.getElementById('format-select');
+    const typeSelect = document.getElementById('type-select');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const loadingEl = document.getElementById('loading');
+    const notificationBox = document.getElementById('notificationBox');
+
+    // Global variable to hold all available formats from the API
+    let availableFormats = []; 
+
+    // --- Event Listeners ---
+    // 🌟 FIX: Prevent default action on Enter keypress to stop page refresh
+    urlInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // <-- The critical line to stop the refresh
+            fetchVideoInfo();
+        }
+    });
+
+    fetchBtn.addEventListener('click', fetchVideoInfo);
+    typeSelect.addEventListener('change', updateFormatOptions);
+    downloadBtn.addEventListener('click', startDownload);
+
+    // Initial load check
+    window.onload = loadFromLocalStorage;
+
+    // --- Utility Functions ---
+
+    /** Displays a non-blocking notification message. */
+    function displayNotification(message, type = 'error') {
+        notificationBox.textContent = message;
+        notificationBox.className = 'message-box ' + type;
+        notificationBox.style.display = 'block';
+    }
+
+    /** Shows the loading spinner and disables controls. */
+    function showLoading() {
+        loadingEl.style.display = 'flex';
+        downloadBtn.disabled = true;
+        notificationBox.style.display = 'none';
+        previewSection.style.display = 'none';
+    }
+
+    /** Hides the loading spinner. */
+    function hideLoading() {
+        loadingEl.style.display = 'none';
+    }
+    
+    /** Formats duration from seconds into HH:MM:SS or MM:SS */
+    function formatDuration(seconds) {
+        if (typeof seconds !== 'number' || isNaN(seconds) || seconds < 0) return 'N/A';
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = Math.floor(seconds % 60);
+
+        const parts = [h, m, s].map(v => v.toString().padStart(2, '0'));
+        
+        // Remove hours if zero, unless the duration is > 1 hour
+        return (h > 0 ? parts.join(':') : parts.slice(1).join(':'));
+    }
+
+    // --- LocalStorage Caching Functions ---
+    
+    /** Saves the fetched video data to local storage. */
+    function saveToLocalStorage(data) {
+        try {
+            const cacheData = {
+                url: urlInput.value.trim(),
+                formats: data.formats,
+                metadata: {
+                    title: data.title,
+                    author: data.author,
+                    thumbnail: data.thumbnail,
+                    lengthSeconds: data.lengthSeconds,
+                    extractor: data.extractor
+                }
+            };
+            localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+        } catch (e) {
+            console.warn("Could not save to localStorage.", e);
+        }
+    }
+    
+    /** Loads video data from local storage on page load. */
+    function loadFromLocalStorage() {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+            try {
+                const cacheData = JSON.parse(cached);
+                
+                // Set the URL input
+                urlInput.value = cacheData.url || '';
+
+                // Restore global formats array and display UI
+                if (cacheData.formats && cacheData.metadata) {
+                    availableFormats = cacheData.formats;
+                    displayVideoInfo(cacheData.metadata, false); // Don't save again
+                    displayNotification('Video info restored from cache.', 'info');
+                }
+            } catch (e) {
+                console.error("Failed to parse local storage data.", e);
+                localStorage.removeItem(CACHE_KEY);
+            }
+        }
+    }
+
+
+    // --- Main Logic Functions ---
+
+    /** Fetches video metadata and formats from the backend API. */
+    async function fetchVideoInfo() {
+        const url = urlInput.value.trim();
+        if (!url) {
+            displayNotification('Please enter a valid video URL.', 'error');
+            return;
+        }
+
+        try {
+            showLoading();
+
+            const response = await fetch(`${API_BASE}/get-info?url=${encodeURIComponent(url)}`);
+            const data = await response.json();
+
+            if (!response.ok) {
+                let errorMessage = data.detail || `HTTP Error ${response.status} occurred on the server.`;
+
+                if (errorMessage.includes("Video Access Denied")) {
+                    errorMessage = "🛑 Video Access Denied: This video requires a logged-in session (e.g., age-gated). The backend cannot access it.";
+                }
+                
+                throw new Error(errorMessage);
+            }
+
+            availableFormats = data.formats; 
+            displayVideoInfo(data, true); // Pass true to save to cache
+            displayNotification('Video information successfully loaded. Select your preferred format.', 'success');
+            
+        } catch (error) {
+            console.error('Fetch error:', error);
+            // Clear cache on fetch failure
+            localStorage.removeItem(CACHE_KEY);
+            // Ensure the preview section is hidden on error
+            previewSection.style.display = 'none';
+            displayNotification('Error: ' + (error.message || 'Failed to fetch video information. Ensure the URL is valid and the Flask server is running.'), 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    /** Updates the UI with fetched video metadata. */
+    function displayVideoInfo(data, shouldSave) {
+        // Fallback placeholder image on error
+        thumbnail.src = data.thumbnail || 'https://placehold.co/320x180/e0e0e0/555?text=No+Thumbnail';
+        titleEl.textContent = data.title || 'No title available';
+
+        const duration = formatDuration(data.lengthSeconds);
+        metaEl.textContent = `${data.author || 'Unknown author'} • Duration: ${duration} • Site: ${data.extractor || 'Generic'}`;
+
+        if (shouldSave) {
+            saveToLocalStorage(data);
+        }
+        
+        updateFormatOptions();
+        previewSection.style.display = 'block';
+    }
+    
+    /** Filters and populates the format dropdown based on the selected media type (Video/MP3). */
+    function updateFormatOptions() {
+        const selectedType = typeSelect.value;
+        formatSelect.innerHTML = '';
+        
+        let filteredFormats = [];
+
+        if (selectedType === 'mp3') {
+            // Filter 1: Prefer pure audio formats
+            let audioOnlyFormats = availableFormats.filter(format => format.hasAudio && !format.hasVideo);
+
+            // Filter 2: Fallback to combined video+audio formats if no pure audio found
+            if (audioOnlyFormats.length === 0) {
+                 // Sort combined formats by highest audio quality/bitrate
+                filteredFormats = availableFormats
+                    .filter(format => format.hasAudio && format.hasVideo)
+                    .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+
+                if(filteredFormats.length > 0) {
+                    displayNotification('Note: No pure audio format found. Selecting a video format and extracting audio (MP3).', 'info');
+                }
+            } else {
+                // Use pure audio, sorted by highest bitrate
+                filteredFormats = audioOnlyFormats.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+            }
+
+        } else { // 'video'
+            // Show formats with video track
+            filteredFormats = availableFormats.filter(format => format.hasVideo);
+            // Sort by quality (descending)
+            filteredFormats.sort((a, b) => {
+                const qualityA = parseInt(a.qualityLabel || '0');
+                const qualityB = parseInt(b.qualityLabel || '0');
+                return qualityB - qualityA;
+            });
+        }
+
+        if (filteredFormats.length === 0) {
+            const option = document.createElement('option');
+            option.textContent = `No suitable ${selectedType} formats found`;
+            option.value = '';
+            formatSelect.appendChild(option);
+            downloadBtn.disabled = true;
+            return;
+        }
+
+        filteredFormats.forEach(format => {
+            const option = document.createElement('option');
+            option.value = format.itag;
+
+            let label = '';
+            if (format.hasVideo && format.hasAudio) {
+                label = `Video+Audio (${format.qualityLabel || 'Combined'})`;
+            } else if (format.hasVideo) {
+                label = `Video Only (${format.qualityLabel || 'Stream'})`;
+            } else if (format.hasAudio) {
+                const bitrate = format.bitrate ? `${Math.round(format.bitrate / 1000)}kbps` : 'Unknown';
+                label = `Audio Only (${bitrate})`;
+            }
+
+            option.textContent = `${label} [.${format.container || 'Unknown'}]`;
+            formatSelect.appendChild(option);
+        });
+        
+        // Select the first format by default
+        if (formatSelect.options.length > 0) {
+            formatSelect.selectedIndex = 0;
+            downloadBtn.disabled = false;
+        } else {
+            downloadBtn.disabled = true;
+        }
+    }
+
+    /** Initiates the download by redirecting the browser to the API's /download endpoint. */
+    function startDownload() {
+        const url = urlInput.value.trim();
+        const itag = formatSelect.value;
+        const type = typeSelect.value;
+
+        if (!url || !itag) {
+            return displayNotification('Please search for a video and select a format first.', 'error');
+        }
+
+        downloadBtn.disabled = true;
+        displayNotification('Preparing download... Your file should start downloading in your browser momentarily. Do not close this page.', 'info');
+        
+        // Construct the final download URL
+        const downloadUrl = `${API_BASE}/download?url=${encodeURIComponent(url)}&itag=${encodeURIComponent(itag)}&type=${encodeURIComponent(type)}`;
+
+        // Initiate download directly via browser redirect
+        window.location.href = downloadUrl;
+        
+        // Re-enable button and show success status after a short delay
+        setTimeout(() => {
+            downloadBtn.disabled = false;
+            displayNotification('Download initiated. If the download does not start, try selecting a different format.', 'success');
+            setTimeout(() => notificationBox.style.display = 'none', 5000); // Clear success message after 5 seconds
+        }, 3000); 
+    }
+</script>
+
+</body>
+</html>

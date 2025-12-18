@@ -1,0 +1,50 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: black;
+        }
+        div{
+            height: 80px;
+            width: 80px;
+            background-color: inherit;
+            border-top: 4px solid rgb(41, 35, 70);
+            border-top-left-radius: 100px;
+            border-top-right-radius: 100px;
+            border-right: none;
+            border-bottom: 4px solid rgb(31, 0, 81);
+            border-bottom-left-radius:100px ;
+            border-bottom-right-radius:100px ;
+            border-left: none;
+            animation-name: rotate;
+            animation-duration: 2s;
+            animation-iteration-count: infinite;
+            animation-timing-function:linear;
+            animation-delay: 1s;
+            animation-fill-mode: forwards;
+            animation-direction: normal;
+            animation-play-state: running;
+            
+        }
+        @keyframes rotate {
+            from{
+                transform: rotate(0deg);
+            }
+            to{
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div>
+        
+    </div>
+</body>
+</html>

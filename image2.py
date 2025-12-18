@@ -1,0 +1,672 @@
+import os
+import io
+import time
+import uuid
+import base64
+import requests
+import json
+import random # [NEW] For OTP generation
+from PIL import Image
+from flask import Flask, request, jsonify, send_from_directory, redirect, url_for, render_template_string
+from google import genai
+from flask_cors import CORS
+from flask_sqlalchemy import SQLAlchemy
+from flask_bcrypt import Bcrypt
+from flask_jwt_extended import (
+    create_access_token,
+    get_jwt_identity,
+    jwt_required,
+    JWTManager,
+    verify_jwt_in_request
+)
+from flask_jwt_extended.exceptions import NoAuthorizationError
+from jwt import ExpiredSignatureError, decode
+from datetime import datetime, timedelta
+from werkzeug.utils import secure_filename
+from authlib.integrations.flask_client import OAuth
+from flask_mail import Mail, Message
+
+# ------------------------
+# Helper for optional JWT
+# ------------------------
+def get_jwt_identity_optional():
+    try:
+        verify_jwt_in_request(optional=True)
+        return get_jwt_identity()
+    except (NoAuthorizationError, ExpiredSignatureError):
+        return None
+
+# ------------------------
+# Flask App Setup
+# ------------------------
+app = Flask(__name__)
+CORS(app,
+     resources={r"/*": {"origins": ["*"]}},
+     supports_credentials=True,
+     allow_headers=["Content-Type", "Authorization"],
+     expose_headers=["Authorization", "Content-Type"],
+     methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+
+# --- App Configuration ---
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "fallback_secret_key_123")
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=3)
+app.config["JWT_SECRET_KEY"] = "super-secret-key"
+app.config["FRONTEND_URL"] ='http://127.0.0.1:5500' #os.environ.get("FRONTEND_URL", "http://127.0.0.1:5500")
+
+# --- Email Configuration ---
+app.config['MAIL_SERVER'] ='smtp.googlemail.com' #os.environ.get('MAIL_SERVER', 'smtp.googlemail.com')
+app.config['MAIL_PORT'] =int(587) #int(os.environ.get('MAIL_PORT', 587))
+app.config['MAIL_USE_TLS'] ='true' # os.environ.get('MAIL_USE_TLS', 'True').lower() == 'true'
+app.config['MAIL_USERNAME'] = 'taiwoemmanuel435@gmail.com'#os.environ.get('MAIL_USERNAME')
+app.config['MAIL_PASSWORD'] ='cofdyuhubuwvfibh' #os.environ.get('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', app.config.get('MAIL_USERNAME'))
+
+# --- Folder Configuration ---
+UPLOAD_FOLDER = 'uploads'
+GENERATED_FOLDER = 'generated'
+app.config['UPLOAD_FOLDER'] = os.path.abspath(UPLOAD_FOLDER)
+app.config['GENERATED_FOLDER'] = os.path.abspath(GENERATED_FOLDER)
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+os.makedirs(app.config['GENERATED_FOLDER'], exist_ok=True)
+
+# --- Database Path (Local Dev) ---
+basedir = os.path.abspath(os.path.dirname(__file__))
+db_path = os.path.join(basedir, "app.db")
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
+print(f"[INFO] Database path: {app.config['SQLALCHEMY_DATABASE_URI']}")
+
+# ------------------------
+# Google API Configuration
+# ------------------------
+GOOGLE_API_KEY = 'AIzaSyC_sug20tN0izlAfzc_HOLrjSHVZOI7060'#os.environ.get("GEMINI_API_KEY") 
+if not GOOGLE_API_KEY:
+    print("[FATAL ERROR] GEMINI_API_KEY is not set.")
+try:
+    genai.configure(api_key=GOOGLE_API_KEY)
+    text_model = genai.GenerativeModel('gemini-1.5-flash')
+    print("[INFO] Google GenAI SDK (for Text) initialized.")
+except Exception as e:
+    print(f"[ERROR] Failed to initialize Google GenAI client: {e}")
+    text_model = None
+
+MODEL_NAME = "gemini-2.5-pro-image" 
+GOOGLE_API_KEY1 = 'AIzaSyC_sug20tN0izlAfzc_HOLrjSHVZOI7060'  #'AIzaSyB13-IU1_eOxYtX9UHcYsuvnk0ruuyHsOQ' #os.environ.get("GEMINI")
+if not GOOGLE_API_KEY1:
+    print("[FATAL ERROR] GEMINI (for Image API) is not set.")
+API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent?key={GOOGLE_API_KEY1}"
+
+# ------------------------
+# Database & Add-on Setup
+# ------------------------
+db = SQLAlchemy(app)
+bcrypt = Bcrypt(app)
+jwt = JWTManager(app)
+mail = Mail(app)
+oauth = OAuth(app)
+
+# Configure Google OAuth
+oauth.register(
+    name='google',
+    client_id='857887538599-5ioiajh08so06eh87hmvm9t1ltvfn9ur.apps.googleusercontent.com', #os.environ.get('GOOGLE_CLIENT_ID'),
+    client_secret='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', #os.environ.get('GOOGLE_CLIENT_SECRET'),
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs={'scope': 'openid email profile'}
+)
+
+# ------------------------
+# Database Models
+# ------------------------
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password = db.Column(db.String(255), nullable=True) # Nullable for social
+    searches = db.relationship('SearchHistory', backref='author', lazy=True)
+    plan = db.Column(db.String(100), nullable=False, default='free')
+    credits = db.Column(db.Integer, nullable=False, default=200)
+    
+    is_verified = db.Column(db.Boolean, nullable=False, default=False)
+    oauth_provider = db.Column(db.String(50), nullable=True)
+    oauth_provider_id = db.Column(db.String(200), nullable=True)
+    
+    # [NEW] Fields for OTP verification
+    verification_otp = db.Column(db.String(255), nullable=True) # Will store the HASH
+    otp_expires_at = db.Column(db.DateTime, nullable=True)
+
+    def __repr__(self):
+        return f"User('{self.email}', Provider: {self.oauth_provider}, Verified: {self.is_verified})"
+
+class SearchHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    prompt_content = db.Column(db.Text, nullable=False)
+    generated_result = db.Column(db.Text, nullable=False)
+    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'title': self.title,
+            'prompt_content': self.prompt_content,
+            'generated_result': self.generated_result,
+            'timestamp': self.timestamp.isoformat()
+        }
+# ------------------------
+# Create Tables
+# ------------------------
+with app.app_context():
+    print("[INFO] Initializing database tables...")
+    db.create_all()
+    print("[INFO] Database tables initialized.")
+
+# ------------------------
+# JWT Config
+# ------------------------
+@jwt.user_lookup_loader
+def user_lookup_callback(_jwt_header, jwt_data):
+    identity = jwt_data["sub"]
+    try:
+        return User.query.get(int(identity))
+    except (ValueError, TypeError):
+        return None
+
+# ------------------------
+# Home Route
+# ------------------------
+@app.route("/", methods=["GET"])
+def home():
+    return jsonify({"message": "✅ CreatorsAI API is live!"})
+
+# ---------------------------------
+# [NEW] AUTH FLOW: STEP 1 (Send OTP)
+# ---------------------------------
+@app.route("/auth/register/send-otp", methods=["POST"])
+def register_send_otp():
+    data = request.get_json() or {}
+    email = data.get("email")
+    password = data.get("password")
+
+    if not email or not password:
+        return jsonify({"msg": "Email and password are required"}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if user and user.is_verified:
+        return jsonify({"msg": "An account with this email already exists."}), 400
+
+    # Generate 6-digit OTP
+    otp = str(random.randint(100000, 999999))
+    hashed_otp = bcrypt.generate_password_hash(otp).decode("utf-8")
+    otp_expiration = datetime.utcnow() + timedelta(minutes=10) # 10 minute expiry
+    hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
+
+    if user and not user.is_verified:
+        # User exists but is not verified, update their password and resend OTP
+        user.password = hashed_password
+        user.verification_otp = hashed_otp
+        user.otp_expires_at = otp_expiration
+        print(f"[INFO] Resending OTP for unverified user {email}")
+    else:
+        # New user
+        new_user = User(
+            email=email,
+            password=hashed_password,
+            plan="free",
+            credits=200,
+            is_verified=False,
+            verification_otp=hashed_otp,
+            otp_expires_at=otp_expiration
+        )
+        db.session.add(new_user)
+        print(f"[INFO] Creating new unverified user {email}")
+
+    # Send verification email with OTP
+    try:
+        msg = Message(
+            'Your CreatorsAI Verification Code',
+            recipients=[email]
+        )
+        msg.body = f"Welcome to CreatorsAI!\n\nYour verification code is: {otp}\n\nThis code will expire in 10 minutes."
+        mail.send(msg)
+        print(f"[INFO] Sent OTP email to {email}.")
+        
+        db.session.commit()
+        db.session.close()
+        return jsonify({"msg": "OTP sent! Check your email. It will expire in 10 minutes."}), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        db.session.close()
+        print(f"[ERROR] Failed to send email: {e}")
+        return jsonify({"msg": "Could not send verification email. Please try again."}), 500
+
+# ------------------------------------
+# [NEW] AUTH FLOW: STEP 2 (Verify OTP)
+# ------------------------------------
+@app.route("/auth/register/verify-otp", methods=["POST"])
+def register_verify_otp():
+    data = request.get_json() or {}
+    email = data.get("email")
+    otp = data.get("otp")
+
+    if not email or not otp:
+        return jsonify({"msg": "Email and OTP are required"}), 400
+
+    user = User.query.filter_by(email=email).first()
+
+    if not user:
+        return jsonify({"msg": "User not found. Please sign up again."}), 404
+    
+    if user.is_verified:
+        return jsonify({"msg": "User is already verified. Please log in."}), 400
+
+    if not user.verification_otp or not user.otp_expires_at:
+        return jsonify({"msg": "No pending verification. Please sign up again."}), 400
+
+    if datetime.utcnow() > user.otp_expires_at:
+        return jsonify({"msg": "Your OTP has expired. Please sign up again to get a new one."}), 401
+        
+    if not bcrypt.check_password_hash(user.verification_otp, otp):
+        return jsonify({"msg": "Invalid OTP."}), 401
+
+    # --- Success! ---
+    user.is_verified = True
+    user.verification_otp = None  # Invalidate OTP
+    user.otp_expires_at = None
+    db.session.commit()
+    
+    # Log the user in by creating a token
+    access_token = create_access_token(identity=str(user.id))
+    
+    user_info = {    
+        "id": user.id,
+        "email": user.email,
+        "plan": user.plan,
+        "credits": user.credits,
+        'access_token': access_token
+    }
+    db.session.close()
+    
+    print(f"[INFO] User {email} verified and logged in.")
+    return jsonify(user_info), 200
+
+# ----------------------------
+# [MODIFIED] Login endpoint
+# ----------------------------
+@app.route("/auth/login", methods=["POST"])
+def login():
+    data = request.get_json()
+    email = data.get("email")
+    password = data.get("password")
+
+    user = User.query.filter_by(email=email).first()
+    
+    if not user or not user.password or not bcrypt.check_password_hash(user.password, password):
+        return jsonify({"msg": "Invalid credentials"}), 401
+
+    if not user.is_verified:
+        # TODO: You could add a "resend OTP" button on the frontend
+        return jsonify({"msg": "Please verify your email address before logging in."}), 401
+
+    token = create_access_token(identity=str(user.id))
+    
+    user_info = {    
+        "id": user.id,
+        "email": user.email,
+        "plan": user.plan,
+        "credits": user.credits,
+        'access_token': token
+    }
+    db.session.close()
+    return jsonify(user_info), 200
+
+# ----------------------------
+# [NEW] Social Login Routes
+# ----------------------------
+@app.route('/auth/google/login')
+def google_login():
+    redirect_uri = url_for('google_callback', _external=True)
+    return oauth.google.authorize_redirect(redirect_uri)
+
+@app.route('/auth/google/callback')
+def google_callback():
+    try:
+        token = oauth.google.authorize_access_token()
+        user_info = oauth.google.parse_id_token(token, nonce=None)
+        
+        user_email = user_info['email']
+        user_google_id = user_info['sub']
+
+        user = User.query.filter_by(email=user_email).first()
+
+        if not user:
+            # Case 1: New user via Google
+            user = User(
+                email=user_email,
+                oauth_provider='google',
+                oauth_provider_id=user_google_id,
+                is_verified=True,
+                plan='free',
+                credits=200
+            )
+            db.session.add(user)
+        else:
+            # Case 2: Existing user
+            user.oauth_provider = 'google'
+            user.oauth_provider_id = user_google_id
+            user.is_verified = True
+        
+        db.session.commit()
+        access_token = create_access_token(identity=str(user.id))
+        
+        user_data = {
+            "id": user.id,
+            "email": user.email,
+            "plan": user.plan,
+            "credits": user.credits,
+            'access_token': access_token
+        }
+        
+        popup_response_script = f"""
+        <html>
+        <head>
+          <title>Authenticating...</title>
+          <script>
+            window.opener.postMessage({{
+              type: 'auth_success',
+              payload: {json.dumps(user_data)}
+            }}, '{app.config["FRONTEND_URL"]}');
+            window.close();
+          </script>
+        </head>
+        <body>Success! Redirecting...</body>
+        </html>
+        """
+        return render_template_string(popup_response_script)
+
+    except Exception as e:
+        print(f"[ERROR] Google OAuth failed: {e}")
+        db.session.rollback()
+        popup_error_script = f"""
+        <html>
+        <head>
+          <title>Error</title>
+          <script>
+            window.opener.postMessage({{
+              type: 'auth_error',
+              payload: {{ "msg": "Social login failed. Please try again." }}
+            }}, '{app.config["FRONTEND_URL"]}');
+            window.close();
+          </script>
+        </head>
+        <body>Error. Please try again.</body>
+        </html>
+        """
+        return render_template_string(popup_error_script)
+    finally:
+        db.session.close()
+
+# ------------------------
+# All other routes
+# ------------------------
+@app.route("/generate", methods=["POST"])
+def generate():
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "Request must be JSON"}), 400
+    post_content = data.get("post", "")
+    if not post_content:
+        return jsonify({"error": "No post content provided"}), 400
+    prompt = f"""
+    You are an expert social media strategist.
+    The user provided this post caption: "{post_content}"
+    Your task:
+    1. Keep the user's caption exactly as it is.
+    2. Add a new line and generate ONLY 7–10 trending, SEO-optimized hashtags.
+    3. Make hashtags aesthetic and relevant.
+    Format:
+    [Original caption]
+
+    [Hashtags]
+    """
+    try:
+        if not text_model:
+            return jsonify({"error": "Google AI client not initialized. Check API Key."}), 500
+        response = text_model.generate_content(prompt)
+        result = response.text.strip() if hasattr(response, "text") else "No response text received."
+        return jsonify({"result": result})
+    except Exception as e:
+        print(f"[ERROR] /generate: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/respond", methods=["POST"])
+def respond():
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "Request must be JSON"}), 400
+    prompt_content = data.get("prompt", "")
+    if not prompt_content:
+        return jsonify({"error": "No prompt content provided"}), 400
+    chat_prompt = f"""
+    You are CreatorsAI — a friendly, insightful assistant for the creator economy.
+    A user asked:
+    "{prompt_content}"
+
+    Give a concise, practical answer tailored for content creators.
+    """
+    try:
+        if not text_model:
+            return jsonify({"error": "Google AI client not initialized. Check API Key."}), 500
+        response = text_model.generate_content(chat_prompt)
+        result = response.text.strip() if hasattr(response, "text") else "No response text received."
+        return jsonify({"result": result})
+    except Exception as e:
+        print(f"[ERROR] /respond: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/history", methods=["POST"])
+@jwt_required()
+def save_history():
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id))
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+        
+    data = request.get_json()
+    prompt = data.get("prompt")
+    result = data.get("result")
+    title = data.get("title")
+
+    if not prompt or not result or not title:
+        return jsonify({"error": "Title, prompt, and result required"}), 400
+    
+    new_item = SearchHistory(
+        title=title, 
+        prompt_content=prompt,
+        generated_result=result,
+        author=user # Use the user object
+    )
+    db.session.add(new_item)
+    db.session.commit()
+    db.session.close()
+    return jsonify({"message": "History saved", "history_id": new_item.id}), 201
+
+@app.route("/api/history", methods=["GET"])
+@jwt_required()
+def get_history():
+    user_id = get_jwt_identity()
+    items = SearchHistory.query.filter_by(user_id=user_id).order_by(SearchHistory.timestamp.desc()).all()
+    db.session.close()
+    return jsonify([item.to_dict() for item in items]), 200
+
+@app.route('/upload-reference', methods=['POST'])
+@jwt_required(optional=True)
+def upload_reference():
+    try:
+        if 'file' not in request.files:
+            return jsonify({"error": "No file uploaded"}), 400
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({"error": "Empty filename"}), 400
+
+        filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
+        file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(file_path)
+
+        return jsonify({
+            "message": "File uploaded successfully",
+            "filename": filename,
+            "url": f"/uploads/{filename}"
+        }), 200
+    except Exception as e:
+        print(f"[ERROR] Upload failed: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/generate-image', methods=['POST'])
+@jwt_required()
+def generate_image():
+    IMAGE_COST = 10
+    current_user = db.session.get(User, int(get_jwt_identity()))
+    if not current_user:
+         return jsonify({"error": "User not found"}), 404
+
+    if current_user.credits < IMAGE_COST:
+        return jsonify({"error": "Not enough credits"}), 403
+
+    try:
+        data = request.json
+        ref_filename = data.get("reference_filename")
+        category = data.get("category")
+        theme = data.get("theme")
+        look = data.get("look")
+        color_tone = data.get("color_tone")
+        usage = data.get("usage")
+        custom_prompt = data.get("custom_prompt")
+
+        if not all([ref_filename, category, theme, look, usage]):
+             return jsonify({"error": "Missing required fields"}), 400
+
+        artist = "a world-class digital artist and photo-manipulation expert"
+        ref_path = os.path.join(app.config['UPLOAD_FOLDER'], secure_filename(ref_filename))
+        if not os.path.exists(ref_path):
+            return jsonify({"error": "Reference image not found"}), 404
+
+        with Image.open(ref_path) as img:
+            buffer = io.BytesIO()
+            img.thumbnail((1024, 1024))
+            img.convert("RGB").save(buffer, format="JPEG", quality=90)
+            img_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+        
+        prompt = (
+            f"You are {artist}.\n"
+            f"Your task is to transform the person in the reference photo according to the user's request. "
+            f"**The most important rule is to strictly maintain their exact face, features, expression, and identity. DO NOT change their face.**\n\n"
+            f"--- Main Category ---\n"
+            f"The desired category is: **{category}**.\n\n"
+            f"--- Main Theme ---\n"
+            f"The desired theme is: **{theme}**.\n\n"
+            f"--- Desired Look ---\n"
+            f"The final image must have a **{look}** look.\n\n"
+            f"--- Color & Tone ---\n"
+            f"Apply this specific color grade and mood: **{color_tone}**.\n\n"
+            f"--- Image Usage ---\n"
+            f"The image will be used for: **{usage}**.\n\n"
+        )
+        if custom_prompt:
+            prompt += f"--- Additional User Instructions ---\n{custom_prompt}\n\n"
+        prompt += (
+            f"--- Final Instruction ---\n"
+            f"Combine all elements. Change the clothing and background to be 100% appropriate for the **{theme}** and **{look}**. "
+            f"**Repeat: Keep the subject's original face and identity perfectly recognizable.**"
+        )
+
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": img_base64}}
+                ]
+            }],
+            "generationConfig": { "temperature": 0.6, "topP": 0.9, "topK": 40 },
+        }
+        headers = {"Content-Type": "application/json"}
+
+        try:
+            response = requests.post(API_URL, headers=headers, json=payload, timeout=(10, 180))
+        except requests.exceptions.Timeout:
+            return jsonify({"error": "Image generation timed out. Please try again."}), 504
+        except requests.exceptions.ConnectionError:
+            return jsonify({"error": "Connection to image generator lost. Try again."}), 502
+        except Exception as e:
+            return jsonify({"error": f"Network error: {str(e)}"}), 500
+
+        if response.status_code != 200:
+            return jsonify({"error": f"Gemini API returned {response.status_code}", "details": response.text}), response.status_code
+
+        result = response.json()
+        
+        if "promptFeedback" in result and result.get("promptFeedback", {}).get("blockReason") == "SAFETY" and not result.get("candidates"):
+             return jsonify({"error": f"Blocked by safety filter: {result['promptFeedback']['blockReason']}"}), 400
+
+        candidates = result.get("candidates", [])
+        if not candidates:
+            return jsonify({"error": "No output from Gemini", "details": result.get("promptFeedback", "No feedback")}), 400
+
+        gen_b64 = next((part["inline_data"]["data"] for part in candidates[0].get("content", {}).get("parts", []) if "inline_data" in part), None)
+        if not gen_b64:
+             gen_b64 = next((part["inlineData"]["data"] for part in candidates[0].get("content", {}).get("parts", []) if "inlineData" in part), None)
+
+        if not gen_b64:
+            return jsonify({"error": "Gemini returned no image data"}), 400
+
+        generated_filename = f"gen_{int(time.time())}_{secure_filename(theme.split(' ')[0])}.jpg"
+        generated_path = os.path.join(app.config['GENERATED_FOLDER'], generated_filename)
+        with open(generated_path, "wb") as f:
+            f.write(base64.b64decode(gen_b64))
+        generated_url = f"/generated/{generated_filename}"
+
+        current_user.credits -= IMAGE_COST
+        history_title = f"{theme.title()} ({look.title()})"
+        new_history_item = SearchHistory(
+            title=history_title,
+            prompt_content=prompt,
+            generated_result=generated_url,
+            author=current_user
+        )
+        db.session.add(new_history_item)
+        db.session.commit()
+        
+        new_credit_count = current_user.credits
+        db.session.close()
+
+        return jsonify({
+            "message": "Image generated successfully",
+            "generated_image_url": generated_url,
+            "new_credit_count": new_credit_count
+        }), 200
+
+    except Exception as e:
+        print(f"[ERROR] Generation failed: {e}")
+        db.session.rollback()
+        db.session.close()
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/uploads/<path:filename>')
+def serve_upload(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+@app.route('/generated/<path:filename>')
+def serve_generated(filename):
+    return send_from_directory(app.config['GENERATED_FOLDER'], filename)
+
+# ------------------------
+# Server Runner
+# ------------------------
+if __name__ == "__main__":
+    with app.app_context():
+        print("Checking/creating database tables for local run...")
+        db.create_all()
+        print("Database ready.")
+    
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=True)

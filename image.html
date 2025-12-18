@@ -1,0 +1,2545 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI Image Studio — CreatorsAI</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <style>
+        /*
+        -- CSS Custom Properties and Global Reset --
+        Removed excessive initial indentation to keep it clean.
+        */
+        * { 
+            box-sizing: border-box; 
+        }
+
+        :root {
+            --bg-dark: #0B0B12;
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+            padding-top: 70px;
+            position: relative; 
+        }
+
+        /* NEW: Custom Scrollbar for better UX (especially Chrome/Edge/Safari) */
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        body::-webkit-scrollbar-thumb {
+            background-color: rgba(168, 85, 247, 0.2); 
+            border-radius: 10px;
+        }
+        
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        /* NEW: Hero Section Styling */
+        #hero-section {
+            min-height: calc(100vh - 70px); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+            padding-bottom: 50px; 
+            z-index: 100;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #hero-headline {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem; 
+            line-height: 1.1;
+            font-weight: 700;
+            margin-bottom: 20px;
+            /* Enhanced Dynamic gradient text effect */
+            background: linear-gradient(90deg, #c084fc, #A855F7, #f472b6); 
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 4s ease infinite alternate;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        #hero-subtext {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            #hero-headline {
+                font-size: 2.5rem;
+            }
+            #hero-subtext {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Existing/Adjusted Styles */
+        #app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--bg-dark);
+            border-bottom: 1px solid var(--border-color);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 300;
+        }
+        
+        .header-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+            padding: 8px 16px;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+            /* Added subtle hover shadow for better depth perception */
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4); 
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+        
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 260px;
+            background-color: var(--bg-card); 
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            z-index: 400;
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        #sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: 399;
+        }
+        
+        #sidebar.hidden-sidebar {
+            transform: translateX(-100%);
+        }
+        
+        #main-content {
+            transition: padding-left 0.3s ease;
+            padding-left: 20px; /* Default small screen */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 30px; 
+            padding-right: 20px;
+            padding-bottom: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            #main-content {
+                padding-left: 280px; 
+            }
+        }
+        
+        /* ... (Mobile header styles are kept as is) ... */
+        #mobile-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--bg-dark);
+            border-bottom: 1px solid var(--border-color);
+            display: none;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 300; 
+            color: var(--text-primary);
+        }
+        
+        .mobile-header-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            flex-grow: 1;
+            text-align: center;
+            padding-right: 48px; 
+        }
+        
+        #mobile-menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: rgba(168, 85, 247, 0.1);
+            color: var(--accent-purple);
+        }
+        
+        .sidebar-link svg {
+            flex-shrink: 0;
+        }
+        
+        .auth-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+        
+        .auth-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+        
+        .auth-modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: color 0.2s ease;
+        }
+        
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        .modal-input {
+            width: 100%;
+            background-color: var(--bg-dark) !important; 
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary) !important; 
+            margin-top: 0.5rem;
+            /* Improved Focus Ring */
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .modal-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .modal-switch {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .modal-switch span {
+            color: var(--accent-purple);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .auth-error-msg {
+            color: #f87171;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .auth-success-msg {
+            color: #34d399; /* Green */
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+
+        #image-lightbox {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 600;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        #image-lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        #image-lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        
+        .lightbox-btn {
+            position: absolute;
+            top: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        
+        .lightbox-btn:hover {
+            background-color: var(--accent-purple);
+            transform: scale(1.1);
+        }
+        
+        #lightbox-close {
+            right: 20px;
+        }
+        
+        #lightbox-download {
+            left: 20px;
+        }
+
+        #tutorial-modal {
+            position: absolute;
+            width: 300px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 1000;
+            padding: 1.5rem;
+            display: none;
+            transition: top 0.3s ease, left 0.3s ease;
+        }
+        
+        #tutorial-pointer {
+            position: absolute;
+            width: 0; 
+            height: 0;
+            border-style: solid;
+        }
+        
+        .pointer-left {
+            border-width: 10px 15px 10px 0;
+            border-color: transparent var(--bg-card) transparent transparent;
+            left: -15px;
+            top: calc(50% - 10px);
+        }
+        
+        .pointer-right {
+            border-width: 10px 0 10px 15px;
+            border-color: transparent transparent transparent var(--bg-card);
+            right: -15px;
+            top: calc(50% - 10px);
+        }
+        
+        .pointer-top {
+            border-width: 0 10px 15px 10px;
+            border-color: transparent transparent var(--bg-card) transparent;
+            top: -15px;
+            left: calc(50% - 10px);
+        }
+        
+        #tutorial-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        
+        #tutorial-end-buttons {
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+
+        #gallery-view {
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .gallery-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.2);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .gallery-item p {
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- NEW Category Card Styles --- */
+        .horizontal-scroll-container {
+            display: flex;
+            overflow-x: scroll;
+            scroll-snap-type: x mandatory;
+            gap: 15px;
+            padding-bottom: 10px; /* Space for scrollbar */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .horizontal-scroll-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .horizontal-scroll-container::-webkit-scrollbar-thumb {
+            background-color: rgba(168, 85, 247, 0.5);
+            border-radius: 10px;
+        }
+
+        .category-card-wrapper {
+            flex-shrink: 0;
+            width: 140px; /* Card width on mobile/desktop */
+            scroll-snap-align: start;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .category-card-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .category-card-label {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end; /* Align content to the bottom */
+            text-align: left;
+            width: 100%;
+            height: 160px; /* Increased height for visual appeal */
+            padding: 12px;
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card-label::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: var(--card-bg-image); /* Placeholder/Sample Image */
+            background-size: cover;
+            background-position: center;
+            opacity: 0.4; /* Soft background */
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .category-card-label::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0) 50%);
+            z-index: 2;
+        }
+        
+        .category-card-label span {
+            position: relative;
+            z-index: 3;
+        }
+        
+        .category-card-input:checked + .category-card-label {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .category-card-input:checked + .category-card-label::before {
+            opacity: 0.7; /* Make image clearer on selection */
+        }
+
+        .category-card-label:hover {
+            transform: translateY(-3px);
+        }
+
+        .scroll-button {
+            flex-shrink: 0;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 9999px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .scroll-button:hover:not(:disabled) {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+            color: white;
+        }
+        
+        .scroll-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #scroll-left-btn { left: -20px; }
+        #scroll-right-btn { right: -20px; }
+
+        @media (max-width: 767px) {
+            #scroll-left-btn { left: 5px; }
+            #scroll-right-btn { right: 5px; }
+        }
+        /* --- END NEW Category Card Styles --- */
+        
+        h1 {
+            /* H1 is now used for the generator title, adjusted size */
+            text-align: center;
+            font-weight: 700;
+            font-size: 2.5rem; 
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, var(--accent-purple), #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        
+        .generator-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .generator-card {
+                padding: 2rem;
+            }
+        }
+        
+        #preview {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            display: none;
+        }
+        
+        #result {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 1rem;
+            margin-top: 18px;
+            display: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .spinner-div {
+            height: 80px;
+            width: 80px;
+            background-color: inherit;
+            border-top: 4px solid rgb(41, 35, 70);
+            border-top-left-radius: 100px;
+            border-top-right-radius: 100px;
+            border-right: none;
+            border-bottom: 4px solid rgb(31, 0, 81);
+            border-bottom-left-radius:100px ;
+            border-bottom-right-radius:100px ;
+            border-left: none;
+            animation: rotate 2s infinite linear;
+        }
+        
+        @keyframes rotate {
+            from{ transform: rotate(0deg); }
+            to{ transform: rotate(360deg); }
+        }
+        
+        #loading-overlay {
+            z-index: 700;
+            background-color: var(--bg-dark);
+            opacity: 0.6;
+            position: fixed;
+            top: 0; left: 0;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content:center;
+            align-items: center;
+            flex-direction: column;
+            visibility: hidden;
+        }
+        
+        #upload-spinner {
+            visibility: hidden;
+            z-index: 300;
+            background-color: var(--bg-card);
+            opacity: 0.8;
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content:center;
+            align-items: center;
+            top: 0; left: 0;
+            border-radius: 0.5rem;
+        }
+        
+        #loading {
+            margin-top: 10px;
+            color: var(--accent-purple);
+            font-size: 1rem;
+            display: none;
+            text-align: center;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%,100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        
+        .action-buttons {
+            margin-top: 20px;
+            display: none;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        :root {
+            --tw-color-accent: var(--accent-purple);
+        }
+        
+        .text-accent { color: var(--tw-color-accent); }
+        .border-accent { border-color: var(--tw-color-accent); }
+        .ring-accent { --tw-ring-color: var(--tw-color-accent); }
+        
+        /* IMPORTANT: Override Tailwind forms plugin styles for darker theme inputs */
+        .form-input, select, textarea {
+            background-color: var(--bg-dark) !important;
+            border-color: var(--border-color) !important;
+            border-radius: 0.5rem !important;
+            color: var(--text-primary) !important;
+            padding: 0.75rem 1rem !important; /* Ensure padding is sufficient for UX */
+        }
+
+        select:focus, 
+        input[type="radio"]:focus, 
+        input[type="email"]:focus, 
+        input[type="password"]:focus,
+        textarea:focus,
+        input[type="checkbox"]:focus {
+            --tw-ring-offset-shadow: none !important;
+            --tw-ring-shadow: 0 0 0 2px var(--tw-color-accent) !important;
+            box-shadow: none !important;
+            border-color: var(--tw-color-accent) !important;
+        }
+        
+        input[type="checkbox"] {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+            border-radius: 4px;
+        }
+        
+        input[type="checkbox"]:checked {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+        
+        select:disabled {
+            background-color: #2a2a33 !important;
+            color: var(--text-secondary) !important;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .social-divider {
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .social-divider hr {
+            flex-grow: 1;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .social-divider span {
+            margin-left: 1rem;
+            margin-right: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding-top: 0.625rem;
+            padding-bottom: 0.625rem;
+        }
+        
+        .social-btn i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        #signup-otp {
+            font-size: 1.5rem;
+            letter-spacing: 0.5rem;
+            text-align: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            max-width: 200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="app-header">
+        <a href="index.html" class="header-logo flex items-center">
+            <img src="favicon/favicon.svg" class="w-8 h-8 mr-2" alt="CreatorsAI Logo">
+            <span class="font-grotesk">CreatorsAI</span>
+        </a>
+        <div class="header-buttons flex items-center gap-2">
+            <button id="show-login-modal-btn" class="btn btn-secondary">Login</button>
+            <button id="show-signup-modal-btn" class="btn btn-primary">Sign Up</button>
+        </div>
+    </header>
+
+    <div id="loading-overlay">
+        <div class="spinner-div" ></div>
+        <div id="loading">⏳ Processing your image...</div>
+    </div>
+
+    <header id="mobile-header">
+        <button id="mobile-menu-toggle" class="p-2 text-slate-400 hover:text-white">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
+        <a href="index.html" id="logo" class="mobile-header-logo">AI Image Studio</a>
+    </header>
+    
+    <div id="sidebar-backdrop"></div>
+    
+    <nav id="sidebar">
+        <div class="flex-1 flex flex-col gap-4">
+            <a href="index.html" class="flex items-center mb-4">
+                <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+            </a>
+            
+            <a href="#" id="new-generation-link" class="sidebar-link active">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                New Generation
+            </a>
+            <a href="#" id="gallery-link" class="sidebar-link">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+                My Gallery
+            </a>
+        </div>
+        
+        <div class="flex flex-col gap-2 border-t border-border-color pt-4">
+            <div id="generation-count" class="px-3 py-2 text-sm text-text-secondary">
+                Credits: <span id="user-gen-count">...</span>
+            </div>
+            <a href="#" id="profile-link" class="sidebar-link">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                <span id="user-email-display">Profile</span>
+            </a>
+            <a href="#" id="settings-link" class="sidebar-link">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0M3.75 18H7.5m3-6h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0M3.75 12H7.5" /></svg>
+                Settings
+            </a>
+            <a href="#" id="logout-button" class="sidebar-link">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" /></svg>
+                Logout
+            </a>
+        </div>
+    </nav>
+    
+    <div id="premium-modal" class="auth-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-times modal-close-btn" data-modal="premium-modal"></i>
+            <svg class="w-16 h-16 mx-auto text-accent-purple" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.31h5.518a.563.563 0 01.328.987l-4.202 3.24a.563.563 0 00-.182.53l1.501 5.42a.562.562 0 01-.84.62l-4.623-3.34a.563.563 0 00-.668 0l-4.623 3.34a.562.562 0 01-.84-.62l1.501-5.42a.563.563 0 00-.182-.53L2.472 9.908a.563.563 0 01.328-.987h5.518a.563.563 0 00.475-.31L11.48 3.5z" />
+            </svg>
+            <h2 class="font-grotesk text-2xl font-bold text-white mt-4">Not Enough Credits</h2>
+            <p class="text-text-secondary mt-2">You need 10 credits to generate an image. Please purchase more to continue creating.</p>
+            
+            <div class="bg-bg-dark border border-border-color rounded-lg p-6 mt-6 text-left">
+                <h3 class="text-xl font-semibold text-white">Credit Pack</h3>
+                <p class="text-3xl font-bold text-white mt-2">100 Credits <span class="text-base font-normal text-text-secondary">/ $5.00</span></p>
+                <ul class="text-text-secondary space-y-2 mt-4">
+                    <li class="flex items-center gap-2">
+                        <i class="fa-solid fa-check text-green-400"></i>
+                        100 Credits (10 generations)
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <i class="fa-solid fa-check text-green-400"></i>
+                        Access to All Styles
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <i class="fa-solid fa-check text-green-400"></i>
+                        Full Image Gallery
+                    </li>
+                </ul>
+            </div>
+            
+            <button id="subscribe-button" class="btn btn-primary w-full mt-6 py-3">
+                Buy 100 Credits
+            </button>
+            <button id="close-modal-button" class="w-full mt-3 text-text-secondary hover:text-text-primary py-2 px-4 rounded-lg transition-colors">
+                Maybe Later
+            </button>
+        </div>
+    </div>
+
+    <div id="login-modal" class="auth-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-times modal-close-btn" data-modal="login-modal"></i>
+            <h2 class="font-grotesk text-2xl font-bold text-center">Welcome Back</h2>
+            <p class="text-center text-text-secondary mt-2">Log in to access your history.</p>
+            <form id="login-form" class="mt-6">
+                <div>
+                    <label for="login-email" class="font-medium text-sm text-text-secondary text-left block">Email</label>
+                    <input type="email" id="login-email" class="modal-input" required>
+                </div>
+                <div class="mt-4">
+                    <label for="login-password" class="font-medium text-sm text-text-secondary text-left block">Password</label>
+                    <input type="password" id="login-password" class="modal-input" required>
+                </div>
+                <p id="auth-error-msg-login" class="auth-error-msg"></p>
+                <button type="submit" id="login-button" class="btn btn-primary modal-btn">
+                    Log In
+                </button>
+            </form>
+            
+            <div class="social-divider"><hr><span>OR</span><hr></div>
+            <div class="flex flex-col gap-3">
+                <button id="google-login-btn-login" class="btn btn-secondary social-btn">
+                    <i class="fab fa-google" style="color: #DB4437;"></i> Sign in with Google
+                </button>
+            </div>
+            
+            <p class="modal-switch">Don't have an account? <span data-switch="signup-modal">Sign Up</span></p>
+        </div>
+    </div>
+
+    <div id="signup-modal" class="auth-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-times modal-close-btn" data-modal="signup-modal"></i>
+            <h2 class="font-grotesk text-2xl font-bold text-center">Create Account</h2>
+            <p class="text-center text-text-secondary mt-2">Save your creations and history.</p>
+            
+            <form id="signup-form" class="mt-6">
+                <div id="signup-step-1">
+                    <div>
+                        <label for="signup-email" class="font-medium text-sm text-text-secondary text-left block">Email</label>
+                        <input type="email" id="signup-email" class="modal-input" required>
+                    </div>
+                    <div class="mt-4">
+                        <label for="signup-password" class="font-medium text-sm text-text-secondary text-left block">Password</label>
+                        <input type="password" id="signup-password" class="modal-input" required minlength="6">
+                    </div>
+                </div>
+                
+                <div id="otp-section" class="mt-4" style="display: none;">
+                    <label for="signup-otp" class="font-medium text-sm text-text-secondary text-left block">Verification Code</label>
+                    <input type="text" id="signup-otp" class="modal-input" placeholder="6-digit code" maxlength="6" autocomplete="off">
+                </div>
+
+                <p id="auth-error-msg-signup" class="auth-error-msg"></p>
+                <p id="auth-success-msg-signup" class="auth-success-msg"></p>
+                
+                <button type="submit" id="signup-button" class="btn btn-primary modal-btn">
+                    Sign Up
+                </button>
+            </form>
+            
+            <div class="social-divider"><hr><span>OR</span><hr></div>
+            <div class="flex flex-col gap-3">
+                <button id="google-login-btn-signup" class="btn btn-secondary social-btn">
+                    <i class="fab fa-google" style="color: #DB4437;"></i> Sign up with Google
+                </button>
+            </div>
+            
+            <p class="modal-switch">Already have an account? <span data-switch="login-modal">Log In</span></p>
+        </div>
+    </div>
+
+    <div id="image-lightbox">
+        <button id="lightbox-download" class="lightbox-btn">
+            <i class="fa-solid fa-download"></i>
+        </button>
+        <button id="lightbox-close" class="lightbox-btn">
+            <i class="fa-solid fa-times"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Full-size generated image" />
+    </div>
+
+    <div id="tutorial-modal">
+        <div id="tutorial-pointer" class=""></div>
+        <h3 id="tutorial-title" class="font-grotesk text-xl font-bold text-white mb-2"></h3>
+        <p id="tutorial-text" class="text-text-secondary text-sm mb-4"></p>
+        <div id="tutorial-controls">
+            <button id="tutorial-skip" class="text-text-secondary text-sm hover:text-white transition">Skip</button>
+            <button id="tutorial-next" class="btn btn-primary py-1 px-4 text-sm">Next</button>
+        </div>
+        <div id="tutorial-end-buttons">
+            <button id="tutorial-start" class="btn btn-primary w-full">Start Generating</button>
+            <button id="tutorial-video" class="btn btn-secondary w-full">Watch 30s Video</button>
+        </div>
+    </div>
+
+
+    <div id="main-content">
+
+        <section id="hero-section">
+            <div id="hero-content" class="w-full">
+                <div id="hero-headline">
+                    Transform Your Profile <br/> with AI Magic.
+                </div>
+                <p id="hero-subtext">
+                    Upload your photo, choose from 42 styles, and instantly generate stunning, professional, or fantastical portraits that maintain your unique identity.
+                </p>
+                <button id="scroll-to-generator-btn" class="btn btn-primary px-10 py-4 text-lg font-bold shadow-lg shadow-accent-purple/30">
+                    Start Creating Now ↓
+                </button>
+            </div>
+        </section>
+        
+        <a id="generator-start"></a>
+
+        <div id="generator-view" class="w-full flex flex-col items-center max-w-2xl">
+            <h1>AI Image Studio</h1>
+            <div class="subtitle">Upload your photo → Choose a category & theme → Generate magic ✨</div>
+
+            <div class="generator-card w-full shadow-2xl p-6 md:p-8 flex flex-col items-center gap-5">
+                
+                <label id="upload-step" for="file" class="relative w-full h-36 border-2 border-dashed border-border-color rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-accent-purple transition-colors duration-300 group overflow-hidden">
+                    <img id="preview" alt="Reference Preview" />
+                    <div id="upload-spinner">
+                        <div class="spinner-div"></div>
+                    </div>
+                    <div id="upload-prompt" class="flex flex-col items-center justify-center text-center p-4">
+                        <svg class="w-10 h-10 text-text-secondary group-hover:text-accent-purple transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span class="mt-2 text-text-secondary" id="file-label-text">1. Click to upload image</span>
+                        <span class="text-sm text-text-secondary/70">PNG, JPG, or WEBP</span>
+                    </div>
+                </label>
+                <input type="file" id="file" accept="image/*" class="hidden" />
+                
+                <div id="category-step" class="w-full">
+                    <label class="block text-sm font-medium text-text-secondary mb-2">2. Choose a Category</label>
+                    
+                    <div class="relative flex items-center">
+                        <button id="scroll-left-btn" class="scroll-button" disabled>
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        
+                        <div id="category-grid" class="horizontal-scroll-container w-full">
+                            </div>
+                        
+                        <button id="scroll-right-btn" class="scroll-button">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="theme-step" class="w-full">
+                    <label id="theme-select-label" for="styleSelect" class="block text-sm font-medium text-text-secondary mb-2">3. Choose a Theme</label>
+                    <div class="relative w-full">
+                        <select id="styleSelect" class="form-input w-full py-3 px-4 appearance-none" disabled>
+                            <option value="">Select a category first</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-text-secondary">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full">
+                    <label class="block text-sm font-medium text-text-secondary mb-2">4. Add Custom Instructions (Optional)</label>
+                    <div class="flex items-center gap-3 p-3 form-input border-0">
+                        <input type="checkbox" id="add-prompt-toggle" class="h-4 w-4 rounded">
+                        <label for="add-prompt-toggle" class="text-sm text-text-primary cursor-pointer">Add custom prompt</label>
+                    </div>
+                    <textarea id="custom-prompt" class="form-input w-full mt-3 py-3 px-4" rows="3" placeholder="e.g., 'Make the hair blue', 'Add a castle in the background'" style="display: none;"></textarea>
+                </div>
+
+                <div class="w-full">
+                    <label class="block text-sm font-medium text-text-secondary mb-2">5. Do you want your photo to look realistic or artistic?</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="relative">
+                            <input type="radio" name="look" value="realistic" class="peer sr-only" checked>
+                            <div class="w-full form-input text-center text-text-primary peer-checked:border-accent-purple peer-checked:ring-1 peer-checked:ring-accent-purple cursor-pointer transition-all py-3 px-4">
+                                Realistic
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="look" value="artistic" class="peer sr-only">
+                            <div class="w-full form-input text-center text-text-primary peer-checked:border-accent-purple peer-checked:ring-1 peer-checked:ring-accent-purple cursor-pointer transition-all py-3 px-4">
+                                Artistic / Cinematic
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="w-full">
+                    <label for="colorTone" class="block text-sm font-medium text-text-secondary mb-2">6. Any color tone preferences?</label>
+                    <div class="relative w-full">
+                        <select id="colorTone" class="form-input w-full py-3 px-4 appearance-none">
+                            <option value="">No preference</option>
+                            <option value="orange glow">Orange Glow (Warm & Fiery)</option>
+                            <option value="blue moonlight">Blue Moonlight (Cold & Eerie)</option>
+                            <option value="dark misty vibe">Dark Misty Vibe (Desaturated)</option>
+                            <option value="eerie green">Eerie Green (Sickly)</option>
+                            <option value="blood red">Blood Red (Sinister)</option>
+                            <option value="vibrant & colorful">Vibrant & Colorful</option>
+                            <option value="soft pastels">Soft Pastels</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-text-secondary">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full">
+                    <label for="usage" class="block text-sm font-medium text-text-secondary mb-2">7. Where will you use the image?</label>
+                    <div class="relative w-full">
+                        <select id="usage" class="form-input w-full py-3 px-4 appearance-none">
+                            <option value="social media post">Social Media Post (Square)</option>
+                            <option value="social media story">Social Media Story (Tall)</option>
+                            <option value="profile picture">Profile Picture (Close-up)</option>
+                            <option value="print">Print (High-Res)</option>
+                            <option value="just for fun">Just for fun</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-text-secondary">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="generate-step" class="generator-card w-full max-w-2xl shadow-2xl p-6 md:p-8 flex flex-col items-center gap-5 mt-5">
+                <div class="controls flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button id="generate" class="btn btn-primary px-8 py-3 w-full sm:w-auto">Generate (10 Credits)</button>
+                    <button id="reset" class="btn btn-secondary px-8 py-3 w-full sm:w-auto" style="display:none;">Reset</button>
+                </div>
+                <div class="flex flex-col items-center w-full">
+                    <img id="result" alt="Generated Result" class="max-w-full h-auto" />
+                </div>
+                <div class="action-buttons" id="actions">
+                    <button id="download" class="btn btn-primary px-6 py-2">⬇️ Download</button>
+                    <button id="copy" class="btn btn-secondary px-6 py-2">📋 Copy URL</button>
+                </div>
+            </div>
+        </div> 
+        
+        <div id="gallery-view" class="w-full" style="display: none;">
+            <h1 class="text-3xl font-bold text-white mb-6">My Gallery</h1>
+            <div id="gallery-grid" class="gallery-grid">
+            </div>
+            <p id="gallery-loading" class="text-text-secondary text-center mt-8">Loading your creations...</p>
+        </div>
+
+        <footer class="mt-8 text-sm text-text-secondary text-center">
+            © 2025 CreatorsAI Studio — All Rights Reserved
+        </footer>
+    </div> 
+
+<script>
+
+// --- EXPANDED STYLE CATEGORIES (42 Categories, 10 Themes Each) ---
+const STYLE_CATEGORIES = {
+    "professional": {
+        "name": "Professional Headshots",
+        "themes": ["LinkedIn Classic (Bright, Neutral BG)", "Corporate Executive (Dark, Moody)", "Tech Start-up (Modern Office BG)", "Author Bio (Creative, Artsy)", "Real Estate Agent (Confident)", "Academic Professor (Library BG)", "Casual Team Member (Open Office)", "Financial Analyst (Cityscape)", "Doctor/Healthcare (Clean, White)", "High-Contrast Resume Photo"],
+        "sample_image_url": "https://images.unsplash.com/photo-1596526141381-081600863920?q=80&w=140&auto=format&fit=crop"
+    },
+    "cinematic": {
+        "name": "Cinematic Film Style",
+        "themes": ["Film Noir (High Contrast B&W)", "80s Action Hero (Explosion BG)", "Wes Anderson Style (Symmetrical)", "Cyberpunk Blockbuster (Rainy Neon)", "Romantic Comedy Lead (Soft Focus)", "Gritty Crime Drama", "Period Costume Drama (1940s)", "Epic Fantasy Movie Poster", "Sci-Fi Thriller (Spaceship Interior)", "Muted Documentary Style"],
+        "sample_image_url": "https://images.unsplash.com/photo-1616781702956-f56f35b248a3?q=80&w=140&auto=format&fit=crop"
+    },
+    "fantasy": {
+        "name": "Epic Fantasy",
+        "themes": ["Elven Ranger (Deep Forest)", "Dwarven Blacksmith (Anvil)", "High Mage (Ancient Library)", "Dark Lord (Obsidian Throne)", "Angelic Warrior (White Armor)", "Rogue Thief (Shadows)", "Barbarian Warlord (Fur)", "Gothic Vampire (Castle Ruins)", "Faerie King/Queen (Glowing)", "Steampunk Inventor (Goggles)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1549488347-ae5df72658a5?q=80&w=140&auto=format&fit=crop"
+    },
+    "scifi": {
+        "name": "Science Fiction",
+        "themes": ["Space Marine (Heavy Armor)", "Alien Android (Synthetic Skin)", "Retro Futurism (Chrome/Pastel)", "Martian Colonist (Red Dust)", "Post-Apocalyptic Survivor", "Holographic Projection", "Digital Glitch Art", "Bio-Engineered Human", "Galactic Pilot (Cockpit)", "AI Sentinel (Glow)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1534349767222-668b49e8361b?q=80&w=140&auto=format&fit=crop"
+    },
+    "anime_manga": {
+        "name": "Anime & Manga Styles",
+        "themes": ["90s Shonen (Thick Outlines)", "Studio Ghibli (Painterly)", "Modern Isekai (Bright Colors)", "Chibi (Cute & Small)", "Cyberpunk Anime (Neon Wires)", "Shojo Romantic (Sparkles)", "Mecha Pilot (Helmeted)", "Black & White Manga Panel", "Visual Novel Art (Sharp Shading)", "Super Sentai / Power Ranger"],
+        "sample_image_url": "https://images.unsplash.com/photo-1574063994273-04e90869a2d2?q=80&w=140&auto=format&fit=crop"
+    },
+    "historical_era": {
+        "name": "Historical Eras",
+        "themes": ["Victorian Gentleman/Lady (Formal)", "Ancient Roman Senator (Toga)", "Medieval Peasant (Village)", "Renaissance Noble (Brocade)", "Roaring Twenties Flapper", "Wild West Outlaw (Dusty)", "1950s Greaser/Diner", "1970s Disco Vibe (Sequins)", "1980s Pop Icon (Bright)", "1990s Grunge (Flannel)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1627995166687-d464f899e98e?q=80&w=140&auto=format&fit=crop"
+    },
+    "art_style": {
+        "name": "Classic Art Styles",
+        "themes": ["Oil on Canvas (Rembrandt)", "Watercolor Impressionist", "Abstract Expressionism (Jackson Pollock)", "Pop Art (Andy Warhol)", "Surrealism (Salvador Dali)", "Minimalist Line Art", "Charcoal Sketch", "Pencil Drawing", "Cubism (Picasso)", "Stained Glass Mosaic"],
+        "sample_image_url": "https://images.unsplash.com/photo-1594917992911-ec4686411516?q=80&w=140&auto=format&fit=crop"
+    },
+    "social_media": {
+        "name": "Social Media Marketing",
+        "themes": ["Influencer (Bright & Airy)", "Dating App (Warm & Friendly)", "Gamer/Streamer (Neon Setup)", "Travel Blogger (Scenic Landscape)", "Fitness Enthusiast (Gym)", "Casual & Authentic (Candid)", "Foodie Blogger (Restaurant)", "Tech Reviewer (Sleek Product Shot)", "Educational Content Creator", "Podcast Host (Microphone Focus)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1570779772879-1110756e4c74?q=80&w=140&auto=format&fit=crop"
+    },
+    "mood_dark": {
+        "name": "Dark & Atmospheric",
+        "themes": ["Gothic Vampire (Moonlit)", "Haunted Mansion (Dusty)", "Sinister Mist (Red/Black)", "Blood Moon Night (Eerie)", "High-Contrast Moody", "Film Noir Detective", "Rainy Alleyway", "Shadowy Crypt", "Occult Ritual Site", "Heavy Smoke/Fog Effect"],
+        "sample_image_url": "https://images.unsplash.com/photo-1528353380231-15b706c64600?q=80&w=140&auto=format&fit=crop"
+    },
+    "mood_light": {
+        "name": "Bright & Ethereal",
+        "themes": ["Dreamy Soft Focus (Glow)", "Pastel Aesthetic (Kawaii)", "Golden Hour Glow (Sunset)", "Fairy Garden (Mossy)", "Floating in Clouds (Sky)", "Angelic Light Rays", "Overexposed Whiteout", "Rainbow Prism Effect", "Sparkling Glitterbomb", "Sun-Dappled Forest"],
+        "sample_image_url": "https://images.unsplash.com/photo-1517400508383-363673004d80?q=80&w=140&auto=format&fit=crop"
+    },
+    "gaming": {
+        "name": "Video Game Parody",
+        "themes": ["GTA-style Loading Screen", "Cyberpunk 2077 Character", "Fortnite Skin (Cartoon)", "Skyrim/Elder Scrolls Hero", "Valorant Agent (Sharp Edge)", "Minecraft Block Character", "Pixel Art 8-bit", "Fighting Game Selection Screen", "Racing Game Driver", "Fantasy RPG Inventory Icon"],
+        "sample_image_url": "https://images.unsplash.com/photo-1614264624177-38f3226a8d79?q=80&w=140&auto=format&fit=crop"
+    },
+    "cartoon": {
+        "name": "Cartoon & Comic Styles",
+        "themes": ["Pixar 3D Animation", "Disney 2D Classic", "South Park Style", "Minimalist Line Art", "Webtoon/Korean Manhwa", "Old School Cartoon (Rubber Hose)", "Abstract Geometric Cartoon", "Vector Illustration", "Pop Culture Comic Book", "Mascot Character Style"],
+        "sample_image_url": "https://images.unsplash.com/photo-1559827291-72995208f887?q=80&w=140&auto=format&fit=crop"
+    },
+    "nature": {
+        "name": "Nature & Wilderness",
+        "themes": ["Forest Guardian (Moss/Vines)", "Desert Nomad (Sandstorm)", "Arctic Explorer (Snow Goggles)", "Deep Sea Diver (Bioluminescence)", "Volcanic Landscape (Lava)", "Mountain Climber (Peak)", "Canyon Explorer (Red Rocks)", "Waterfall Backdrop", "Jungle Expedition", "Cave System Explorer"],
+        "sample_image_url": "https://images.unsplash.com/photo-1628174780646-608465d21a91?q=80&w=140&auto=format&fit=crop"
+    },
+    "cyberpunk": {
+        "name": "Cyberpunk Aesthetics",
+        "themes": ["Neon Street Vendor", "Hacker in Dark Room", "Street Racer (Glow Car)", "Chrome Body Modification", "Rainy Rooftop Vista", "Tech Noir Investigator", "Worn Leather and Wires", "Digital Interface Overlay", "Biopunk (Organic/Machine)", "Steampunk Future"],
+        "sample_image_url": "https://images.unsplash.com/photo-1557997457-463833b9b4a1?q=80&w=140&auto=format&fit=crop"
+    },
+    "steampunk": {
+        "name": "Steampunk",
+        "themes": ["Airship Captain (Goggles/Leather)", "Clockwork Inventor (Gears)", "Victorian Explorer (Brass)", "Mad Scientist (Lab)", "Mechanical Assistant (Robot)", "Gothic Steampunk (Dark Tones)", "Wild West Steampunk", "Submarine Engineer", "Aviator (Biplane)", "Brass and Copper Focus"],
+        "sample_image_url": "https://images.unsplash.com/photo-1618251676648-5c202029738d?q=80&w=140&auto=format&fit=crop"
+    },
+    "mythology": {
+        "name": "Gods & Mythology",
+        "themes": ["Greek Olympian God (Marble/Gold)", "Norse Viking God (Beard/Hammer)", "Egyptian Pharaoh (Gold/Linen)", "Aztec Warrior (Feathers)", "Japanese Shinto Deity (Torii)", "Celtic Druid (Stonehenge)", "Hindu God/Goddess (Colorful)", "Roman Centurion (Armor)", "Mesoamerican Deity", "African Mythology Hero"],
+        "sample_image_url": "https://images.unsplash.com/photo-1586769852837-e0398a69d8dc?q=80&w=140&auto=format&fit=crop"
+    },
+    "horror": {
+        "name": "Horror & Gore",
+        "themes": ["Zombie Apocalypse Survivor", "Slasher Movie Victim", "Gothic Horror (Vampire/Werewolf)", "Cthulhu Mythos (Eldritch)", "Occultist/Witch (Dark Arts)", "Silent Hill Fog", "Found Footage Style", "Creepy Doll Aesthetic", "Chainsaw Massacre Scene", "Horror Comic Book Style"],
+        "sample_image_url": "https://images.unsplash.com/photo-1549480112-9c3a38d2f70b?q=80&w=140&auto=format&fit=crop"
+    },
+    "abstract": {
+        "name": "Abstract & Conceptual",
+        "themes": ["Geometric Patterns (Bright)", "Minimalist Shapes (Monochrome)", "Liquid Metal Reflection", "Particle Dispersion Effect", "Glitch/Corrupted Data", "Vaporwave Aesthetic (Grids)", "Double Exposure/Ghosting", "Light Painting (Long Exposure)", "Woven Fabric Texture", "Surreal Dreamscape"],
+        "sample_image_url": "https://images.unsplash.com/photo-1562916172-351d112d37c9?q=80&w=140&auto=format&fit=crop"
+    },
+    "food": {
+        "name": "Food & Culinary",
+        "themes": ["Gourmet Chef (White Coat)", "Home Baker (Flour Dust)", "Street Food Vendor (Busy Scene)", "Molecular Gastronomy", "Vintage Cookbook Illustration", "Food Photography (Bright)", "Dark/Moody Food Shot", "Dessert Specialist", "Cocktail Mixologist", "Coffee Shop Barista"],
+        "sample_image_url": "https://images.unsplash.com/photo-1556910793-162788e028b3?q=80&w=140&auto=format&fit=crop"
+    },
+    "music": {
+        "name": "Music & Performance",
+        "themes": ["Rock Star (Stadium Lights)", "Classical Musician (Concert Hall)", "Jazz Club Singer (Smoky)", "Hip Hop Artist (Street Art BG)", "Electronic DJ (Neon Glow)", "Punk Rocker (Distorted)", "Country Singer (Acoustic Guitar)", "Opera Diva (Dramatic)", "Symphony Conductor", "Music Video Choreography"],
+        "sample_image_url": "https://images.unsplash.com/photo-1511192336577-b927a7c78a01?q=80&w=140&auto=format&fit=crop"
+    },
+    "sports": {
+        "name": "Sports & Fitness",
+        "themes": ["Bodybuilder (Gym Background)", "Basketball Player (Court)", "Soccer/Football Star (Field)", "Boxer/Fighter (Ring)", "Yoga/Pilates Instructor (Studio)", "Marathon Runner (Urban)", "Extreme Sports (Snow/Air)", "Olympic Athlete (Gold Medal)", "Vintage Sports Card Look", "Fitness Model (Athleisure)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1549476483-29a3a9484b8d?q=80&w=140&auto=format&fit=crop"
+    },
+    "children": {
+        "name": "Children's Book Style",
+        "themes": ["Soft Pastel Illustration", "Bright Primary Colors (Lego)", "Felt/Cloth Texture Art", "Dr. Seuss Whimsical", "Pop-Up Book Diorama", "Cute Animal Characters", "Pencil Crayon Drawing", "Paper Cutout Collage", "Chalk Drawing Style", "Water Splash Effect"],
+        "sample_image_url": "https://images.unsplash.com/photo-1559494396-1894d03d3c7c?q=80&w=140&auto=format&fit=crop"
+    },
+    "technology": {
+        "name": "Technology & AI",
+        "themes": ["Holographic Display Interface", "Binary Code Background", "Circuit Board Pattern", "Virtual Reality (Headset)", "3D Rendered Robot", "Quantum Computing Lab", "Minimalist Tech Product Shot", "Augmented Reality Filter", "Data Stream Visualization", "AI Core (Glowing Orb)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1594921603507-cb8371302302?q=80&w=140&auto=format&fit=crop"
+    },
+    "vehicles": {
+        "name": "Vehicles & Transportation",
+        "themes": ["Classic Muscle Car (Road Trip)", "Futuristic Flying Car (City)", "Motorcycle Rider (Leather)", "Vintage Train Travel", "Yacht Captain (Ocean)", "Space Shuttle Launch", "Submarine Interior", "Formula 1 Racer (Pit Stop)", "Off-Road Truck (Muddy)", "Hot Air Balloon Flight"],
+        "sample_image_url": "https://images.unsplash.com/photo-1544463375-7b587e937d32?q=80&w=140&auto=format&fit=crop"
+    },
+    "monochrome": {
+        "name": "Monochrome & Tonal",
+        "themes": ["Sepia Tone (Old Photo)", "Classic Cyanotype (Blue)", "High Contrast B&W (Dramatic)", "Soft Gray Scale (Subtle)", "Infrared Filter Effect", "Duotone (Red/Blue)", "Green Tonal Wash", "Purple Tonal Wash", "Golden Monochrome", "Icy Blue Monochrome"],
+        "sample_image_url": "https://images.unsplash.com/photo-1533038676233-0c4a04d2b274?q=80&w=140&auto=format&fit=crop"
+    },
+    "cosplay": {
+        "name": "Cosplay & Costume",
+        "themes": ["Superhero Cosplay (Detailed)", "Movie Character Replica", "Video Game Armor Cosplay", "Anime Character (Wig/Makeup)", "Historical Uniform", "Fantasy Creature Mask", "Horror Character (Gore)", "Sci-Fi Bounty Hunter", "Mecha Suit Cosplay", "Casual Cosplay (Subtle)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1590747192770-ed0e47087e59?q=80&w=140&auto=format&fit=crop"
+    },
+    "gothic": {
+        "name": "Gothic & Baroque",
+        "themes": ["Gothic Cathedral Interior", "Baroque Portrait (Dark Canvas)", "Victorian Mourning Dress", "Cemetery Grave Site (Fog)", "Dark Academia (Books)", "Opulent Gold Frame", "Velvet and Lace Texture", "Heavy Brocade Fabric", "Candelabra Lighting", "Dark Forest Clearing"],
+        "sample_image_url": "https://images.unsplash.com/photo-1558299100-be88c5208573?q=80&w=140&auto=format&fit=crop"
+    },
+    "tropical": {
+        "name": "Tropical & Beach",
+        "themes": ["Sunset Beach Vibe (Palm Trees)", "Lush Rainforest Canopy", "Underwater Coral Reef", "Hawaiian Lei (Floral)", "Surfer on a Wave", "Tiki Bar Aesthetic", "Shipwreck on Sand", "Bright Summer Vibe", "Volcanic Sand Beach", "Hammock on the Beach"],
+        "sample_image_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=140&auto=format&fit=crop"
+    },
+    "military": {
+        "name": "Military & War",
+        "themes": ["World War II Pilot", "Modern Special Forces", "Medieval Knight in Battle", "Roman Legionary", "Samurai Warrior (Armor)", "Revolutionary War Soldier", "Napoleonic Era General", "Trench Warfare Scene", "Desert Camouflage", "Submarine Crew"],
+        "sample_image_url": "https://images.unsplash.com/photo-1549488424-6f0223d70f90?q=80&w=140&auto=format&fit=crop"
+    },
+    "kawaii": {
+        "name": "Cute & Kawaii",
+        "themes": ["Pastel Pink Aesthetic", "Glitter and Rainbows", "Giant Stuffed Animals", "Anime Chibi Style", "Dolly Kei Fashion", "Candy and Sweets Theme", "Soft Blur Effect", "Heart and Star Overlays", "Bubble Tea Background", "Magical Girl Transformation"],
+        "sample_image_url": "https://images.unsplash.com/photo-1560940428-c64a38ccb253?q=80&w=140&auto=format&fit=crop"
+    },
+    "minimalist": {
+        "name": "Minimalist Design",
+        "themes": ["White Background, Single Subject", "Geometric Shapes Only", "Black Line Drawing on White", "Empty Room, Clean Lines", "Monochromatic Gradient", "Soft Shadow Play", "Minimalist Poster Design", "Single Color Palette", "Subtle Texture Background", "Empty Cityscape"],
+        "sample_image_url": "https://images.unsplash.com/photo-1589254336067-173678788c1c?q=80&w=140&auto=format&fit=crop"
+    },
+    "travel": {
+        "name": "Travel & Landmarks",
+        "themes": ["Eiffel Tower Tourist", "Japanese Zen Garden", "Great Wall of China Trek", "Times Square Billboard", "Venice Gondola Ride", "Pyramids of Giza", "Machu Picchu Vista", "Himalayan Mountain Range", "African Safari Sunset", "Antarctic Research Base"],
+        "sample_image_url": "https://images.unsplash.com/photo-1473214524450-da826b1e60dc?q=80&w=140&auto=format&fit=crop"
+    },
+    "glamour": {
+        "name": "High Glamour & Jewelry",
+        "themes": ["Red Carpet Event (Flash)", "Diamond Jewelry Focus", "Opulent Fur Coat", "Gold Sequins & Sparkles", "Vintage Hollywood Starlet", "Modern Celebrity Magazine", "Luxury Yacht Deck", "Champagne Bubbles", "Velvet Background", "Dramatic Studio Lighting"],
+        "sample_image_url": "https://images.unsplash.com/photo-1601006509015-ab1855b76547?q=80&w=140&auto=format&fit=crop"
+    },
+    "western": {
+        "name": "American Western",
+        "themes": ["Cowboy Outlaw (Saloon)", "Sheriff Badge (Dusty)", "Ranch Hand (Cattle)", "Native American Attire", "Desert Town Ghost", "Tumbleweed and Dust", "Sunset over Mesas", "Wanted Poster Portrait", "Stagecoach Driver", "Gold Rush Miner"],
+        "sample_image_url": "https://images.unsplash.com/photo-1547746522-6b9987820a32?q=80&w=140&auto=format&fit=crop"
+    },
+    "childrens_toys": {
+        "name": "Children's Toys/Games",
+        "themes": ["LEGO Minifigure Style", "Barbie Doll Portrait", "Action Figure Pose (Plastic)", "Video Game Sprite (8-bit)", "Crayon Drawing on Wall", "Play-Doh Sculpture", "Building Blocks Scene", "Hot Wheels Car Race", "Teddy Bear Companion", "Puzzle Piece Portrait"],
+        "sample_image_url": "https://images.unsplash.com/photo-1621640786027-227f292d3c90?q=80&w=140&auto=format&fit=crop"
+    },
+    "medical": {
+        "name": "Medical & Health",
+        "themes": ["Surgeon (Operating Room)", "Nurse (Friendly Ward)", "Research Scientist (Lab Equipment)", "Dentist (Clean Office)", "Veterinarian (Animal Focus)", "Pharmacist (Apothecary)", "Vintage Medical Illustration", "X-Ray Overlay Effect", "DNA Helix Background", "Fitness Coach (Clean Gym)"],
+        "sample_image_url": "https://images.unsplash.com/photo-1559839734-2b7165aa9d23?q=80&w=140&auto=format&fit=crop"
+    },
+    "holiday": {
+        "name": "Holiday & Celebration",
+        "themes": ["Christmas (Cozy Fireplace)", "Halloween (Jack-O-Lantern)", "Thanksgiving Feast", "Easter Bunny/Eggs", "New Year's Eve Confetti", "Birthday Party Balloons", "Wedding Day Photo", "Graduation Ceremony", "St. Patrick's Day Green", "Dia de Muertos Skulls"],
+        "sample_image_url": "https://images.unsplash.com/photo-1601713508499-d46487e358b1?q=80&w=140&auto=format&fit=crop"
+    },
+    "underwater": {
+        "name": "Underwater & Aquatic",
+        "themes": ["Mermaid/Merman (Scales)", "Deep Sea Explorer (Submersible)", "Coral Reef Backdrop", "Bioluminescent Creatures", "Shark Cage Diving", "Sunlight through Water Effect", "Ancient Sunken City", "Shipwreck Artifacts", "Tropical Fish Swarm", "Oceanic Abstract Waves"],
+        "sample_image_url": "https://images.unsplash.com/photo-1601007804473-b7899b8f0a0d?q=80&w=140&auto=format&fit=crop"
+    },
+    "music_video": {
+        "name": "Music Video Styles",
+        "themes": ["Hyperpop/K-Pop Aesthetic", "Gritty Hip-Hop Video", "Dreamy Indie Rock Band", "1990s MTV Look", "Surrealist Art Pop", "Techno Club Strobe Lights", "Acoustic Folk Concert", "Gospel Choir Performance", "Baroque Pop Opera", "Synthwave 80s Vibe"],
+        "sample_image_url": "https://images.unsplash.com/photo-1549495760-47863e007823?q=80&w=140&auto=format&fit=crop"
+    },
+    "wildlife": {
+        "name": "Wildlife & Animals",
+        "themes": ["Jungle Tiger (Dense Foliage)", "Arctic Wolf (Snowy)", "African Lion (Savanna)", "Forest Fox (Mossy)", "Deep Sea Anglerfish", "Exotic Bird (Bright Feathers)", "Domestic Pet Portrait (Studio)", "Mythical Dragon Encounter", "Horseback Riding (Open Field)", "Insects/Macro Focus"],
+        "sample_image_url": "https://images.unsplash.com/photo-1547466144-633b4131de18?q=80&w=140&auto=format&fit=crop"
+    },
+    "texture_overlay": {
+        "name": "Texture & Material Overlays",
+        "themes": ["Cracked Glass Texture", "Worn Leather Overlay", "Old Paper Parchment", "Liquid Marble Flow", "Wood Grain Pattern", "Rust and Corrosion", "Gold Foil Flakes", "Digital Circuitry Lines", "Heavy Rain Drops", "Oil Spill Iridescence"],
+        "sample_image_url": "https://images.unsplash.com/photo-1522252234503-e856417d4f9b?q=80&w=140&auto=format&fit=crop"
+    }
+};
+
+class App {
+    constructor() {
+        // NOTE: Update this to your actual backend URL.
+        this.BACKEND = 'http://127.0.0.1:5000';
+        this.storage = window.localStorage;
+        this.referenceFilename = null;
+        this.user = null;
+        this.STYLE_CATEGORIES = STYLE_CATEGORIES;
+
+        this.currentTutorialStep = 0;
+        this.tutorialSteps = [
+            { elementId: '#upload-step', title: 'Step 1: Upload Your Photo', text: 'Click here to upload a clear, front-facing photo of yourself. This will be your reference image.', pointerClass: 'pointer-right' },
+            { elementId: '#category-step', title: 'Step 2: Pick a Category', text: 'Choose a general category for your new image, like "Professional", "Fantasy", or "Anime". Scroll horizontally to see all options!', pointerClass: 'pointer-top' },
+            { elementId: '#theme-step', title: 'Step 3: Select a Theme', text: 'Once you pick a category, this dropdown will unlock. Select a specific theme, like "LinkedIn Classic" or "Epic Knight".', pointerClass: 'pointer-top' },
+            { elementId: '#generate-step', title: 'Step 4: Generate!', text: 'After uploading and selecting a theme, just hit the Generate button and let the AI work its magic.', pointerClass: 'pointer-top' },
+            { elementId: '#generate-step', title: 'You\'re All Set!', text: 'That\'s it! You\'re ready to create amazing images. Click "Start Generating" to begin.', pointerClass: 'pointer-top' }
+        ];
+
+        this.bindDOM();
+        this.addEventListeners();
+        this.init();
+    }
+    
+    bindDOM() {
+        this.fileEl = document.getElementById('file');
+        this.fileLabel = document.getElementById('file-label-text');
+        this.uploadSpinner = document.getElementById('upload-spinner');
+        this.loadingOverlay = document.getElementById('loading-overlay');
+        this.styleEl = document.getElementById('styleSelect');
+        this.genBtn = document.getElementById('generate');
+        this.resetBtn = document.getElementById('reset');
+        this.previewImg = document.getElementById('preview');
+        this.resultImg = document.getElementById('result');
+        this.loadingEl = document.getElementById('loading');
+        this.actions = document.getElementById('actions');
+        this.dlBtn = document.getElementById('download');
+        this.copyBtn = document.getElementById('copy');
+        this.uploadPrompt = document.getElementById('upload-prompt');
+        this.sidebar = document.getElementById('sidebar');
+        this.mainContent = document.getElementById('main-content');
+        this.sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        this.logoutButton = document.getElementById('logout-button');
+        this.userEmailDisplay = document.getElementById('user-email-display');
+        this.userGenCount = document.getElementById('user-gen-count'); 
+        this.generationCountDiv = document.getElementById('generation-count');
+        this.mobileHeader = document.getElementById('mobile-header');
+        this.mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        this.appHeader = document.getElementById('app-header');
+        this.premiumModal = document.getElementById('premium-modal');
+        this.closeModalButton = document.getElementById('close-modal-button');
+        this.subscribeButton = document.getElementById('subscribe-button');
+        this.premiumModalCloseBtn = this.premiumModal.querySelector('.modal-close-btn');
+        this.loginModal = document.getElementById('login-modal');
+        this.signupModal = document.getElementById('signup-modal');
+        this.showLoginModalBtn = document.getElementById('show-login-modal-btn');
+        this.showSignupModalBtn = document.getElementById('show-signup-modal-btn');
+        this.loginForm = document.getElementById('login-form');
+        this.signupForm = document.getElementById('signup-form');
+        this.loginButton = document.getElementById('login-button');
+        this.signupButton = document.getElementById('signup-button');
+        this.loginEmail = document.getElementById('login-email');
+        this.loginPassword = document.getElementById('login-password');
+        this.signupEmail = document.getElementById('signup-email');
+        this.signupPassword = document.getElementById('signup-password');
+        this.authErrorMsgLogin = document.getElementById('auth-error-msg-login');
+        this.authErrorMsgSignup = document.getElementById('auth-error-msg-signup');
+        this.authSuccessMsgSignup = document.getElementById('auth-success-msg-signup');
+        
+        this.modalSwitches = document.querySelectorAll('.modal-switch span');
+        this.modalCloseBtns = document.querySelectorAll('.auth-modal .modal-close-btn');
+
+        this.signupStep1 = document.getElementById('signup-step-1');
+        this.otpSection = document.getElementById('otp-section');
+        this.signupOtp = document.getElementById('signup-otp');
+
+        this.generatorView = document.getElementById('generator-view');
+        this.galleryView = document.getElementById('gallery-view');
+        this.galleryGrid = document.getElementById('gallery-grid');
+        this.galleryLoading = document.getElementById('gallery-loading');
+        this.newGenerationLink = document.getElementById('new-generation-link');
+        this.galleryLink = document.getElementById('gallery-link');
+        this.categoryGrid = document.getElementById('category-grid');
+        this.themeSelectLabel = document.getElementById('theme-select-label');
+        this.addPromptToggle = document.getElementById('add-prompt-toggle');
+        this.customPrompt = document.getElementById('custom-prompt');
+        this.lightbox = document.getElementById('image-lightbox');
+        this.lightboxImg = document.getElementById('lightbox-img');
+        this.lightboxDownload = document.getElementById('lightbox-download');
+        this.lightboxClose = document.getElementById('lightbox-close');
+        this.tutorialModal = document.getElementById('tutorial-modal');
+        this.tutorialPointer = document.getElementById('tutorial-pointer');
+        this.tutorialTitle = document.getElementById('tutorial-title');
+        this.tutorialText = document.getElementById('tutorial-text');
+        this.tutorialControls = document.getElementById('tutorial-controls');
+        this.tutorialEndButtons = document.getElementById('tutorial-end-buttons');
+        this.tutorialSkip = document.getElementById('tutorial-skip');
+        this.tutorialNext = document.getElementById('tutorial-next');
+        this.tutorialStart = document.getElementById('tutorial-start');
+        this.tutorialVideo = document.getElementById('tutorial-video');
+        this.googleLoginBtnLogin = document.getElementById('google-login-btn-login');
+        this.googleLoginBtnSignup = document.getElementById('google-login-btn-signup');
+        
+        // NEW CTA ELEMENT
+        this.scrollToGeneratorBtn = document.getElementById('scroll-to-generator-btn');
+        this.generatorStartAnchor = document.getElementById('generator-start');
+        
+        // NEW Scroll elements
+        this.scrollLeftBtn = document.getElementById('scroll-left-btn');
+        this.scrollRightBtn = document.getElementById('scroll-right-btn');
+    }
+
+    addEventListeners() {
+        this.fileEl.addEventListener('change', () => this.handleFileUpload());
+        this.genBtn.addEventListener('click', () => this.handleGenerate());
+        this.resetBtn.addEventListener('click', () => this.handleReset());
+        this.copyBtn.addEventListener('click', () => this.handleCopy());
+        this.mobileMenuToggle.addEventListener('click', () => this.toggleSidebar()); 
+        this.sidebarBackdrop.addEventListener('click', () => this.toggleSidebar(false));
+        this.logoutButton.addEventListener('click', (e) => { e.preventDefault(); this.logout(); });
+        this.closeModalButton.addEventListener('click', () => this.showPremiumModal(false));
+        this.premiumModalCloseBtn.addEventListener('click', () => this.showPremiumModal(false));
+        this.subscribeButton.addEventListener('click', () => alert('Checkout process is not implemented in this demo.'));
+        this.newGenerationLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showGenerator();
+            if (window.innerWidth <= 768) this.toggleSidebar(false);
+        });
+        this.galleryLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showGallery();
+            if (window.innerWidth <= 768) this.toggleSidebar(false);
+        });
+        document.getElementById('profile-link').addEventListener('click', (e) => { e.preventDefault(); alert('Profile page not yet implemented.'); });
+        document.getElementById('settings-link').addEventListener('click', (e) => { e.preventDefault(); alert('Settings page not yet implemented.'); });
+        
+        this.showLoginModalBtn.addEventListener('click', () => this.showAuthModal(true, 'login'));
+        this.showSignupModalBtn.addEventListener('click', () => this.showAuthModal(true, 'signup'));
+        
+        // Modal switches (between login/signup)
+        if (this.modalSwitches) {
+            this.modalSwitches.forEach(span => {
+                span.addEventListener('click', (e) => {
+                    const switchToModalId = e.target.dataset.switch;
+                    this.showAuthModal(true, switchToModalId === 'signup-modal' ? 'signup' : 'login');
+                });
+            });
+        }
+        
+        // Modal close buttons
+        if (this.modalCloseBtns) {
+            this.modalCloseBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modalId = e.target.dataset.modal;
+                    this.showAuthModal(false, modalId);
+                });
+            });
+        }
+        
+        this.loginForm.addEventListener('submit', (e) => { e.preventDefault(); this.handleLogin(); });
+        this.signupForm.addEventListener('submit', (e) => { e.preventDefault(); this.handleRegisterOrVerify(); });
+        
+        // MODIFIED: Use delegation for category selection
+        this.categoryGrid.addEventListener('click', (e) => {
+            if (e.target.closest('.category-card-wrapper')) {
+                const input = e.target.closest('.category-card-wrapper').querySelector('input[name="category"]');
+                if (input) {
+                    input.checked = true;
+                    this.handleCategoryChange(input.value);
+                }
+            }
+        });
+        // New scroll listeners
+        this.scrollLeftBtn.addEventListener('click', () => this.scrollCategories('left'));
+        this.scrollRightBtn.addEventListener('click', () => this.scrollCategories('right'));
+        this.categoryGrid.addEventListener('scroll', () => this.updateScrollButtons());
+
+        this.addPromptToggle.addEventListener('change', (e) => {
+            this.customPrompt.style.display = e.target.checked ? 'block' : 'none';
+        });
+        
+        this.lightboxClose.addEventListener('click', () => this.showLightbox(false));
+        this.lightbox.addEventListener('click', (e) => {
+            if (e.target === this.lightbox) this.showLightbox(false);
+        });
+        this.resultImg.addEventListener('click', () => this.showLightbox(true, this.resultImg.src));
+        
+        this.tutorialSkip.addEventListener('click', () => this.endTutorial());
+        this.tutorialNext.addEventListener('click', () => this.showNextTutorialStep());
+        this.tutorialStart.addEventListener('click', () => this.endTutorial());
+        this.tutorialVideo.addEventListener('click', () => {
+            alert('Video tutorial coming soon!');
+            this.endTutorial();
+        });
+
+        this.dlBtn.addEventListener('click', () => this.downloadImage(this.storage.getItem('generatedImageUrl'), 'ai_generated_image.jpg'));
+        this.lightboxDownload.addEventListener('click', () => this.downloadImage(this.lightboxImg.src, 'creatorsai-image.jpg'));
+        
+        this.googleLoginBtnLogin.addEventListener('click', () => this.handleSocialLogin('google'));
+        this.googleLoginBtnSignup.addEventListener('click', () => this.handleSocialLogin('google'));
+
+        // NEW CTA SCROLL LISTENER
+        this.scrollToGeneratorBtn.addEventListener('click', () => this.handleScrollToGenerator());
+    }
+
+    // NEW: Function to handle smooth scroll to the generator
+    handleScrollToGenerator() {
+        this.generatorStartAnchor.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    async init() {
+        this.log('App initialized.');
+        this.showGenerator(); 
+        this.populateCategories();
+        
+        // Check for pending OTP verification
+        if (this.storage.getItem('otpAwaitingVerification') === 'true') {
+            const email = this.storage.getItem('otpEmail');
+            if (email) {
+                this.log('Restoring OTP verification step for ' + email);
+                this.showAuthModal(true, 'signup');
+                this.showOtpStep(true, email); 
+                this.signupButton.textContent = 'Verify & Sign Up';
+            } else {
+                // Cleanup in case of bad state (flag but no email)
+                this.storage.removeItem('otpAwaitingVerification');
+            }
+        }
+        
+        const token = this.storage.getItem('access_token');
+        if (token) {
+            this.log('Found token, attempting to fetch user profile...');
+            // A simpler approach for the frontend is to trust the token and update UI
+            this.updateUIForLoggedInState(); 
+            if (!this.storage.getItem('tutorial_seen')) {
+                this.startTutorial();
+            }
+        } else {
+            this.log('No user token found. User is logged out.');
+            this.updateUIForLoggedOutState();
+        }
+        
+        this.restoreSession();
+        this.updateScrollButtons();
+    }
+    
+    // MODIFIED: Function to populate categories with cards and images
+    populateCategories() {
+        let html = '';
+        for (const [key, category] of Object.entries(this.STYLE_CATEGORIES)) {
+            // NOTE: The image URL is often provided as a placeholder for the demo.
+            const imageUrl = category.sample_image_url || 'https://images.unsplash.com/photo-1518779578993-ec3579ee3cc1?q=80&w=140&auto=format&fit=crop';
+            
+            html += `
+                <div class="category-card-wrapper">
+                    <input type="radio" id="category-${key}" name="category" value="${key}" class="category-card-input">
+                    <label for="category-${key}" class="category-card-label" style="--card-bg-image: url('${imageUrl}')">
+                        <span>${category.name}</span>
+                    </label>
+                </div>
+            `;
+        }
+        this.categoryGrid.innerHTML = html;
+    }
+    
+    // MODIFIED: Function to handle card click/selection
+    handleCategoryChange(categoryKey) {
+        if (!categoryKey || !this.STYLE_CATEGORIES[categoryKey]) return;
+        const themes = this.STYLE_CATEGORIES[categoryKey].themes;
+        this.populateThemes(themes);
+        this.styleEl.disabled = false;
+        this.themeSelectLabel.textContent = "3. Choose a Theme (Required)";
+        
+        // Ensure the selected card is visible
+        const selectedCard = document.querySelector(`#category-step input[value="${categoryKey}"]`).closest('.category-card-wrapper');
+        if (selectedCard) {
+            selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+    
+    populateThemes(themes) {
+        let html = '<option value="">Select Theme</option>';
+        for (const theme of themes) {
+            html += `<option value="${theme}">${theme}</option>`;
+        }
+        this.styleEl.innerHTML = html;
+    }
+    
+    // NEW: Function to handle horizontal scrolling
+    scrollCategories(direction) {
+        const container = this.categoryGrid;
+        const scrollAmount = container.clientWidth * 0.8; // Scroll 80% of the visible width
+        
+        if (direction === 'left') {
+            container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        } else if (direction === 'right') {
+            container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+        
+        // Update buttons immediately for quick visual feedback
+        setTimeout(() => this.updateScrollButtons(), 400); 
+    }
+    
+    // NEW: Function to disable/enable scroll buttons
+    updateScrollButtons() {
+        const container = this.categoryGrid;
+        if (!container) return;
+
+        // Check if scrolled all the way to the left
+        if (container.scrollLeft <= 5) {
+            this.scrollLeftBtn.disabled = true;
+        } else {
+            this.scrollLeftBtn.disabled = false;
+        }
+
+        // Check if scrolled all the way to the right (accounting for small floating point errors)
+        if (container.scrollLeft + container.clientWidth >= container.scrollWidth - 5) {
+            this.scrollRightBtn.disabled = true;
+        } else {
+            this.scrollRightBtn.disabled = false;
+        }
+    }
+    
+    // Kept for consistency, although the heavy lifting is done after login/social callback
+    async fetchUserProfile(token) {
+        this.storage.setItem('access_token', token); 
+        this.updateUIForLoggedInState();
+        this.log("User profile loaded from storage.");
+    }
+    
+    async handleLogin() {
+        this.log('Attempting login...');
+        this.loginButton.disabled = true;
+        this.loginButton.textContent = 'Logging in...';
+        this.showAuthError(null, 'login');
+
+        try {
+            const resp = await fetch(`${this.BACKEND}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: this.loginEmail.value,
+                    password: this.loginPassword.value
+                })
+            });
+
+            const data = await resp.json();
+            if (resp.ok) {
+                this.log('Login successful.');
+                this.loginForm.reset();
+                this.showAuthModal(false, 'login'); 
+                this.storage.setItem('credits', data.credits);
+                this.storage.setItem('email', data.email);
+                this.storage.setItem('access_token', data.access_token);
+                this.log(`Logged in as: ${data.email} (Credits: ${data.credits})`);
+                this.fetchUserProfile(data.access_token);
+
+                if (!this.storage.getItem('tutorial_seen')) {
+                    this.startTutorial();
+                }
+            } else {
+                throw new Error(data.msg || data.error || 'Login failed.');
+            }
+        } catch (err) {
+            this.log('Login error:', err.message);
+            this.showAuthError(err.message, 'login');
+        } finally {
+            this.loginButton.disabled = false;
+            this.loginButton.textContent = 'Log In';
+        }
+    }
+
+    async handleRegisterOrVerify() {
+        const isOtpStep = this.otpSection.style.display === 'block';
+        
+        if (isOtpStep) {
+            await this.handleVerifyOtp();
+        } else {
+            await this.handleRegisterSendOtp();
+        }
+    }
+    
+    showOtpStep(show = false, email = '') {
+        if (!this.signupStep1 || !this.otpSection || !this.signupEmail || !this.signupButton) return;
+
+        if (show) {
+            this.signupStep1.style.display = 'none';
+            this.otpSection.style.display = 'block';
+
+            if (email) {
+                this.signupEmail.value = email;
+                this.signupEmail.disabled = true;
+            }
+            this.signupButton.textContent = 'Verify & Sign Up';
+        } else {
+            this.signupStep1.style.display = 'block';
+            this.otpSection.style.display = 'none';
+
+            this.signupEmail.disabled = false;
+            this.signupButton.textContent = 'Sign Up';
+        }
+    }
+
+    async handleRegisterSendOtp() {
+        this.log('Attempting to send OTP...');
+        this.signupButton.disabled = true;
+        this.signupButton.textContent = 'Sending OTP...';
+        this.showAuthError(null, 'signup'); 
+
+        try {
+            const resp = await fetch(`${this.BACKEND}/auth/register/send-otp`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: this.signupEmail.value,
+                    password: this.signupPassword.value
+                })
+            });
+
+            const data = await resp.json();
+
+            if (!resp.ok) {
+                throw new Error(data.msg || data.error || 'Failed to send OTP.');
+            }
+
+            this.log('OTP sent successfully.');
+
+            // Store OTP state
+            this.storage.setItem('otpAwaitingVerification', 'true');
+            this.storage.setItem('otpEmail', this.signupEmail.value);
+
+            // Switch UI to OTP step
+            this.showOtpStep(true, this.signupEmail.value);
+
+            // Show success text 
+            if (data.msg) {
+                this.showAuthError(data.msg, 'signup', 'success');
+            }
+
+            // SAFELY focus OTP input
+            setTimeout(() => {
+                if (this.signupOtp && this.signupOtp.offsetParent !== null) {
+                    this.signupOtp.focus();
+                }
+            }, 150);
+
+        } catch (err) {
+            this.log('Send OTP error:', err.message);
+            this.showAuthError(err.message, 'signup');
+            this.signupButton.textContent = 'Sign Up';
+        } finally {
+            this.signupButton.disabled = false;
+            // The text is set inside showOtpStep/catch block
+        }
+    }
+
+    async handleVerifyOtp() {
+        this.log('Attempting to verify OTP...');
+        this.signupButton.disabled = true;
+        this.signupButton.textContent = 'Verifying...';
+        this.showAuthError(null, 'signup'); 
+        
+        try {
+            const resp = await fetch(`${this.BACKEND}/auth/register/verify-otp`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: this.signupEmail.value, 
+                    otp: this.signupOtp.value
+                })
+            });
+
+            const data = await resp.json();
+            if (resp.ok) {
+                this.log('OTP verification successful. Logging in.');
+                
+                // Clear state from localStorage
+                this.storage.removeItem('otpAwaitingVerification');
+                this.storage.removeItem('otpEmail');
+                
+                this.showAuthModal(false, 'signup'); 
+                
+                // Reset the signup form UI
+                this.showOtpStep(false);
+                this.signupForm.reset(); 
+                
+                this.storage.setItem('credits', data.credits);
+                this.storage.setItem('email', data.email);
+                this.storage.setItem('access_token', data.access_token);
+                
+                this.fetchUserProfile(data.access_token);
+
+                if (!this.storage.getItem('tutorial_seen')) {
+                    this.startTutorial();
+                }
+            } else {
+                throw new Error(data.msg || data.error || 'Verification failed.');
+            }
+        } catch (err) {
+            this.log('Verify OTP error:', err.message);
+            this.showAuthError(err.message, 'signup');
+        } finally {
+            this.signupButton.disabled = false;
+            // Keep text as "Verify & Sign Up" in case of error during OTP step
+            if (this.otpSection.style.display === 'block') {
+               this.signupButton.textContent = 'Verify & Sign Up'; 
+            } else {
+               this.signupButton.textContent = 'Sign Up';
+            }
+        }
+    }
+
+    // [CORRECTED] Social Login
+    handleSocialLogin(provider) {
+        this.log(`Initiating login with ${provider}...`);
+        
+        // 1. Open a new window for the OAuth flow
+        const popup = window.open(
+            `${this.BACKEND}/auth/${provider}/login`, 
+            '_blank', 
+            'width=500,height=600'
+        );
+
+        // 2. Define the expected Origin (Protocol + Hostname + Port)
+        const EXPECTED_ORIGIN = window.location.origin;
+
+        // 3. Define the listener function
+        const messageListener = (event) => {
+            
+            // CRITICAL SECURITY CHECK: Validate the message sender's origin.
+            if (event.origin !== EXPECTED_ORIGIN) {
+                this.log('Security Warning: Ignored message from unknown origin:', event.origin);
+                return;
+            }
+
+            const { type, payload } = event.data;
+
+            if (type === 'auth_success') {
+                this.log('Social login successful. Processing payload...');
+
+                // Store user data
+                this.storage.setItem('credits', payload.credits);
+                this.storage.setItem('email', payload.email);
+                this.storage.setItem('access_token', payload.access_token);
+
+                // Finalize login
+                this.showAuthModal(false);
+                this.fetchUserProfile(payload.access_token);
+                
+                if (!this.storage.getItem('tutorial_seen')) {
+                    this.startTutorial();
+                }
+
+            } else if (type === 'auth_error') {
+                this.log('Social login error:', payload.msg);
+                this.showAuthError(payload.msg || 'Social login failed.', 'login');
+            }
+            
+            // 4. Cleanup: Remove listener and close popup after success/error
+            window.removeEventListener('message', messageListener);
+            if (popup) popup.close();
+        };
+        
+        // 5. Attach the listener
+        window.addEventListener('message', messageListener);
+
+        // OPTIONAL: Add a timer/interval to check if the popup was closed manually or failed to load
+        const pollTimer = setInterval(() => {
+            if (popup && popup.closed) {
+                clearInterval(pollTimer);
+                window.removeEventListener('message', messageListener);
+                this.log('Popup window closed or authorization flow ended.');
+            }
+        }, 500);
+    }
+
+    showAuthModal(show = true, modalId = 'login') {
+        this.loginModal.classList.remove('active');
+        this.signupModal.classList.remove('active');
+
+        if (show) {
+            if (modalId === 'login') {
+                this.loginModal.classList.add('active');
+                this.showAuthError(null, 'login'); // Clear previous errors
+            } else if (modalId === 'signup') {
+                this.signupModal.classList.add('active');
+                
+                // Only reset to step 1 if NOT awaiting verification
+                if (this.storage.getItem('otpAwaitingVerification') !== 'true') {
+                    this.showOtpStep(false); 
+                    this.showAuthError(null, 'signup'); 
+                    this.signupForm.reset();
+                } else {
+                   this.showAuthError('A verification code was already sent. Please check your email to continue.', 'signup', 'success');
+                }
+            }
+        }
+    }
+    
+    showAuthError(message, type = 'login', level = 'error') {
+        const errorEl = (type === 'login') ? this.authErrorMsgLogin : this.authErrorMsgSignup;
+        const successEl = this.authSuccessMsgSignup; 
+
+        this.authErrorMsgLogin.style.display = 'none';
+        this.authErrorMsgSignup.style.display = 'none';
+        this.authSuccessMsgSignup.style.display = 'none';
+
+        if (message) {
+            if (level === 'success' && successEl) {
+                successEl.textContent = message;
+                successEl.style.display = 'block';
+            } else if (errorEl) {
+                errorEl.textContent = `${message}`;
+                errorEl.style.display = 'block';
+            }
+        }
+    }
+
+    updateUIForLoggedInState() {
+        this.appHeader.style.display = 'none'; 
+        this.sidebar.style.display = 'flex';
+        
+        const email = this.storage.getItem('email');
+        const credits = this.storage.getItem('credits');
+        
+        this.userEmailDisplay.textContent = email || 'Profile';
+        this.userGenCount.textContent = credits !== null ? credits : '...';
+        this.generationCountDiv.textContent = `Credits: ${credits !== null ? credits : '...'}`;
+        
+        if (window.innerWidth <= 768) {
+            this.mainContent.style.paddingLeft = '20px';
+            this.sidebar.classList.add('hidden-sidebar');
+            this.mobileHeader.style.display = 'flex'; 
+        } else {
+            this.mainContent.style.paddingLeft = '280px'; 
+            this.sidebar.classList.remove('hidden-sidebar');
+            this.mobileHeader.style.display = 'none'; 
+        }
+    }
+
+    updateUIForLoggedOutState() {
+        this.appHeader.style.display = 'flex';
+        this.sidebar.style.display = 'none';
+        this.mobileHeader.style.display = 'none';
+        this.mainContent.style.paddingLeft = '20px';
+        this.user = null;
+        this.showGenerator(); 
+        
+        this.userGenCount.textContent = '...';
+        this.generationCountDiv.textContent = `Credits: ...`;
+
+        if (window.innerWidth > 768) {
+           this.mainContent.style.paddingLeft = '20px';
+        }
+    }
+
+    logout() {
+        // Add cleanup for OTP state
+        this.storage.removeItem('otpAwaitingVerification');
+        this.storage.removeItem('otpEmail');
+        
+        this.storage.clear(); 
+        this.user = null;
+        this.log('User logged out.');
+        this.updateUIForLoggedOutState();
+        this.handleReset(); 
+    }
+    
+    toggleSidebar(forceShow = null) {
+        const isHidden = this.sidebar.classList.contains('hidden-sidebar');
+        const show = forceShow !== null ? forceShow : isHidden;
+        
+        if (show) {
+            this.sidebar.classList.remove('hidden-sidebar');
+            if (window.innerWidth <= 768) {
+                this.sidebarBackdrop.classList.add('active');
+                document.body.classList.add('sidebar-open');
+            }
+        } else {
+            this.sidebar.classList.add('hidden-sidebar');
+            this.sidebarBackdrop.classList.remove('active');
+            document.body.classList.remove('sidebar-open');
+        }
+    }
+    
+    showPremiumModal(show = true) {
+        if (show) {
+            this.premiumModal.classList.add('active');
+        } else {
+            this.premiumModal.classList.remove('active');
+        }
+    }
+
+    showGenerator() {
+        this.generatorView.style.display = 'flex';
+        this.galleryView.style.display = 'none';
+        this.newGenerationLink.classList.add('active');
+        this.galleryLink.classList.remove('active');
+    }
+
+    async showGallery() {
+        this.generatorView.style.display = 'none';
+        this.galleryView.style.display = 'block';
+        this.newGenerationLink.classList.remove('active');
+        this.galleryLink.classList.add('active');
+        
+        if (!this.storage.getItem('access_token')) {
+            this.galleryLoading.textContent = 'Please log in to view your gallery.';
+            this.galleryLoading.style.display = 'block';
+            this.galleryGrid.innerHTML = '';
+            return;
+        }
+        
+        this.galleryGrid.innerHTML = '';
+        this.galleryLoading.textContent = 'Loading your creations...';
+        this.galleryLoading.style.display = 'block';
+
+        try {
+            const token = this.storage.getItem('access_token');
+            const resp = await fetch(`${this.BACKEND}/api/history`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (!resp.ok) throw new Error('Failed to fetch gallery.');
+            
+            const historyItems = await resp.json();
+            
+            if (historyItems.length === 0) {
+                this.galleryLoading.textContent = 'You haven\'t created any images yet.';
+                return;
+            }
+
+            this.galleryLoading.style.display = 'none';
+            historyItems.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'gallery-item';
+                const img = document.createElement('img');
+                img.src = `${this.BACKEND}${item.generated_result}`;
+                const title = document.createElement('p');
+                title.textContent = item.title;
+                itemEl.appendChild(img);
+                itemEl.appendChild(title);
+                itemEl.addEventListener('click', () => this.showLightbox(true, img.src));
+                this.galleryGrid.appendChild(itemEl);
+            });
+            
+        } catch (err) {
+            this.log('Failed to load gallery:', err.message);
+            this.galleryLoading.textContent = '❌ Error loading gallery. Please try again.';
+        }
+    }
+
+    showLightbox(show = true, imageUrl = '') {
+        if (show) {
+            this.lightboxImg.src = imageUrl;
+            this.lightbox.classList.add('active');
+        } else {
+            this.lightbox.classList.remove('active');
+            this.lightboxImg.src = '';
+        }
+    }
+
+    startTutorial() {
+        this.log('Starting tutorial...');
+        this.currentTutorialStep = 0;
+        this.tutorialModal.style.display = 'block';
+        this.showTutorialStep(this.currentTutorialStep);
+    }
+
+    showNextTutorialStep() {
+        this.currentTutorialStep++;
+        if (this.currentTutorialStep < this.tutorialSteps.length) {
+            this.showTutorialStep(this.currentTutorialStep);
+        } else {
+            this.endTutorial();
+        }
+    }
+
+    showTutorialStep(stepIndex) {
+        const step = this.tutorialSteps[stepIndex];
+        if (!step) return;
+
+        this.tutorialTitle.textContent = step.title;
+        this.tutorialText.textContent = step.text;
+        this.tutorialPointer.className = step.pointerClass;
+
+        if (stepIndex === this.tutorialSteps.length - 1) {
+            this.tutorialControls.style.display = 'none';
+            this.tutorialEndButtons.style.display = 'flex';
+        } else {
+            this.tutorialControls.style.display = 'flex';
+            this.tutorialEndButtons.style.display = 'none';
+        }
+
+        const targetElement = document.querySelector(step.elementId);
+        if (!targetElement) {
+            console.error('Tutorial target element not found:', step.elementId);
+            return;
+        }
+
+        targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        setTimeout(() => {
+            const rect = targetElement.getBoundingClientRect();
+            const modalRect = this.tutorialModal.getBoundingClientRect();
+            let top = 0, left = 0;
+
+            if (step.pointerClass === 'pointer-right') {
+                left = rect.left - modalRect.width - 20;
+                top = rect.top + (rect.height / 2) - (modalRect.height / 2) + window.scrollY;
+            } else if (step.pointerClass === 'pointer-left') {
+                left = rect.right + 20;
+                top = rect.top + (rect.height / 2) - (modalRect.height / 2) + window.scrollY;
+            } else {
+                left = rect.left + (rect.width / 2) - (modalRect.width / 2);
+                top = rect.bottom + 20 + window.scrollY;
+            }
+
+            if (left < 10) left = 10;
+            if ((left + modalRect.width) > (window.innerWidth - 10)) {
+                left = window.innerWidth - modalRect.width - 10;
+            }
+            
+            this.tutorialModal.style.left = `${left}px`;
+            this.tutorialModal.style.top = `${top}px`;
+
+        }, 300);
+    }
+
+    endTutorial() {
+        this.tutorialModal.style.display = 'none';
+        this.storage.setItem('tutorial_seen', 'true');
+        this.log('Tutorial ended.');
+    }
+    
+    log(...args) {
+        const message = args.map(arg => (typeof arg === 'object' ? JSON.stringify(arg) : arg)).join(' ');
+        console.log(message);
+    }
+
+    restoreSession() {
+        const prev = this.storage.getItem('previewSrc');
+        const name = this.storage.getItem('referenceFilename');
+        const gen = this.storage.getItem('generatedImageUrl');
+        const credits = this.storage.getItem('credits');
+        this.userGenCount.textContent = credits || '...';
+        this.generationCountDiv.textContent = `Credits: ${credits || '...'}`;
+
+        if (prev && name) {
+            this.previewImg.src = prev;
+            this.previewImg.style.display = 'block';
+            this.uploadPrompt.style.display = 'none';
+            this.log('Restored previous session with image: ' + name);
+            this.referenceFilename = name;
+            this.resetBtn.style.display = 'inline-block';
+        }
+        if (gen) {
+            this.resultImg.src = gen;
+            this.resultImg.style.display = 'block';
+            this.actions.style.display = 'flex';
+        }
+    }
+
+    handleFileUpload() {
+        const file = this.fileEl.files[0];
+        if (!file) return;
+
+        const fd = new FormData();
+        fd.append('file', file);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${this.BACKEND}/upload-reference`);
+        
+        const token = this.storage.getItem('access_token');
+        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        
+        xhr.upload.onprogress = e => {
+            if (e.lengthComputable) {
+                this.uploadSpinner.style.visibility = 'visible';
+                this.log(`Uploading... ${Math.round(e.loaded/e.total*100)}%`);
+            }
+        };
+        xhr.onload = () => {
+            this.uploadSpinner.style.visibility = 'hidden';
+            if (xhr.status === 200) {
+                const data = JSON.parse(xhr.responseText);
+                this.referenceFilename = data.filename;
+                const previewUrl = `${this.BACKEND}${data.url}`;
+                this.previewImg.src = previewUrl;
+                this.previewImg.style.display = 'block';
+                this.uploadPrompt.style.display = 'none';
+                this.storage.setItem('previewSrc', previewUrl);
+                this.storage.setItem('referenceFilename', this.referenceFilename); 
+                this.resetBtn.style.display = 'inline-block';
+                this.log('Upload complete: ' + this.referenceFilename);
+            } else {
+                this.log('[upload] error', xhr.status, xhr.responseText);
+                alert('Upload failed — see console or log.');
+            }
+        };
+        xhr.onerror = () => {
+            alert('Network error during upload.');
+        };
+        xhr.send(fd);
+    }
+
+    async handleGenerate() {
+        if (!this.referenceFilename) return alert('Upload an image first.');
+        if (!this.storage.getItem('access_token')) {
+            this.log('User is not logged in. Showing auth modal.');
+            this.showAuthModal(true, 'login'); 
+            return alert('Please log in or sign up to generate images.');
+        }
+
+        const categoryKey = document.querySelector('input[name="category"]:checked')?.value;
+        const theme = this.styleEl.value;
+        const look = document.querySelector('input[name="look"]:checked').value;
+        const colorTone = document.getElementById('colorTone').value;
+        const usage = document.getElementById('usage').value;
+        const useCustomPrompt = this.addPromptToggle.checked;
+        const customPromptText = this.customPrompt.value;
+        
+        if (!categoryKey) return alert('Please select a Category.');
+        if (!theme) return alert('Please select a Theme.');
+        
+        this.loadingOverlay.style.visibility = 'visible';
+        this.loadingEl.style.display = 'block';
+        this.loadingEl.textContent = 'Generating... ✨';
+        this.genBtn.disabled = true;
+
+        const payload = {
+            category: categoryKey,
+            theme: theme,
+            reference_filename: this.referenceFilename,
+            look: look,
+            color_tone: colorTone,
+            usage: usage,
+            ...(useCustomPrompt && customPromptText.trim() !== '' && { custom_prompt: customPromptText.trim() })
+        };
+        
+        this.log('Sending payload:', JSON.stringify(payload, null, 2));
+        
+        try {
+            const token = this.storage.getItem('access_token');
+            const headers = { 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` };
+            
+            const resp = await fetch(`${this.BACKEND}/generate-image`, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(payload)
+            });
+
+            const data = await resp.json();
+            
+            if (!resp.ok) {
+                this.loadingOverlay.style.visibility = 'hidden';
+                this.loadingEl.style.display = 'none';
+                this.genBtn.disabled = false;
+                
+                if (resp.status === 403 && data.error === 'Not enough credits') {
+                    this.log('User has run out of credits.');
+                    this.showPremiumModal(true);
+                } else {
+                    this.log('Error response:', data);
+                    alert(`Error: ${data.error || 'Generation failed.'}`)
+                }
+                return;
+            }
+            
+            if (data.new_credit_count !== undefined) {
+                this.storage.setItem('credits', data.new_credit_count);
+                this.updateUIForLoggedInState();
+                this.log(`Generation successful. New credit count: ${data.new_credit_count}`);
+            }
+
+            const genUrl = `${this.BACKEND}${data.generated_image_url}`;
+            this.storage.setItem('generatedImageUrl', genUrl);
+            this.log('Image URL received:', genUrl);
+
+            let attempts = 0;
+            const max = 30;
+            this.loadingEl.textContent = 'Image is processing... (0%)';
+            const poll = setInterval(async () => {
+                attempts++;
+                this.loadingEl.textContent = `Image is processing... (${Math.round((attempts/max)*100)}%)`;
+                
+                try {
+                    const head = await fetch(genUrl, {method:'HEAD', cache: 'no-store'});
+                    if (head.ok) {
+                        clearInterval(poll);
+                        this.resultImg.src = genUrl + '?t=' + Date.now();
+                        this.resultImg.style.display = 'block';
+                        this.actions.style.display = 'flex';
+                        this.loadingOverlay.style.visibility = 'hidden';
+                        this.loadingEl.style.display = 'none';
+                        this.genBtn.disabled = false;
+                        this.log('Image ready!');
+                        document.getElementById('generate-step').scrollIntoView({ behavior: 'smooth' });
+                    } else if (attempts >= max) {
+                        clearInterval(poll);
+                        this.loadingOverlay.style.visibility = 'hidden';
+                        this.loadingEl.style.display = 'none';
+                        this.genBtn.disabled = false;
+                        this.log('Timeout waiting for image.');
+                        alert('Timeout waiting for image.');
+                    }
+                } catch (headErr) {
+                    this.log('Polling error:', headErr.message);
+                }
+            }, 2000);
+        } catch (err) {
+            this.loadingOverlay.style.visibility = 'hidden';
+            this.loadingEl.style.display = 'none';
+            this.genBtn.disabled = false;
+            this.log('Fetch error:', err.message);
+        }
+    }
+
+    async downloadImage(url, filename) {
+        if (!url || url.endsWith('#') || url.startsWith('null') || url.includes('undefined')) {
+            return alert('No image to download.');
+        }
+        
+        this.log(`Attempting download for: ${filename}`);
+        try {
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) throw new Error('Failed to fetch image for download.');
+            const blob = await response.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(blobUrl);
+            this.log('Download initiated.');
+        } catch (error) {
+            console.error(error);
+            this.log('Download failed:', error.message);
+            alert('❌ Failed to download image.');
+        }
+    }
+
+    async handleCopy() {
+        const url = this.storage.getItem('generatedImageUrl');
+        if (!url) return alert('No image to copy.');
+        try {
+            await navigator.clipboard.writeText(url);
+            this.log('URL copied to clipboard.');
+            alert('✅ Image URL copied to clipboard!');
+        } catch (err) {
+            console.error(err);
+            this.log('Failed to copy URL:', err.message);
+            alert('Failed to copy URL.');
+        }
+    }
+    
+    handleReset() {
+        this.storage.removeItem('previewSrc');
+        this.storage.removeItem('generatedImageUrl');
+        this.storage.removeItem('referenceFilename');
+        
+        this.previewImg.src = '';
+        this.resultImg.src = '';
+        this.previewImg.style.display = 'none';
+        this.uploadPrompt.style.display = 'flex';
+        this.resultImg.style.display = 'none';
+        this.resetBtn.style.display = 'none';
+        this.actions.style.display = 'none';
+        this.referenceFilename = null;
+        this.fileEl.value = null;
+        
+        const checkedCategory = document.querySelector('input[name="category"]:checked');
+        if (checkedCategory) checkedCategory.checked = false;
+        
+        this.styleEl.innerHTML = '<option value="">Select a category first</option>';
+        this.styleEl.disabled = true;
+        this.themeSelectLabel.textContent = "3. Choose a Theme";
+        this.addPromptToggle.checked = false;
+        this.customPrompt.style.display = 'none';
+        this.customPrompt.value = '';
+        document.querySelector('input[name="look"][value="realistic"]').checked = true;
+        document.getElementById('colorTone').value = "";
+        document.getElementById('usage').value = "social media post";
+        
+        this.log('Generator session reset.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    new App();
+});
+
+</script>
+</body>
+</html>

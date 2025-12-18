@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CreatorsAI - The Operating System for the Creator Economy</title>
+    <meta name="description" content="CreatorsAI is the ecosystem where imagination meets intelligence. The operating system for Creator Economy 3.0.">
+    <meta name="keywords" content="AI tools, AI creator, creator economy, AI automation, generative AI, CreatorsAI, Creator Economy 3.0">
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut icon" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12; /* Deep Navy/Black */
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7; /* Electric Purple */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes gradient-wave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+        .fade-in-delay-1 { animation-delay: 0.2s; }
+        .fade-in-delay-2 { animation-delay: 0.4s; }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom-color: var(--border-color);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: 90vh;
+            background: linear-gradient(180deg, var(--bg-dark) 70%, transparent 100%);
+            position: relative;
+        }
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70vw;
+            max-width: 900px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent 60%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+            animation: fadeIn 3s ease;
+        }
+
+        /* Prompt Input */
+        #prompt-input::placeholder {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #prompt-input.placeholder-fade::placeholder {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+        
+        /* Sidebar */
+        .sidebar-link {
+            display: block;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link-active {
+            background-color: rgba(168, 85, 247, 0.1);
+            color: var(--accent-purple);
+        }
+        .sidebar-link i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* NEW: History item link */
+        .history-item {
+            display: block;
+            padding: 0.5rem 1.25rem; /* Smaller padding */
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            font-weight: 400; /* Lighter weight */
+            font-size: 0.875rem; /* Smaller text */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; /* Add '...' if text is too long */
+            cursor: pointer;
+        }
+        .history-item:hover {
+            background-color: rgba(168, 85, 247, 0.1);
+            color: var(--accent-purple);
+        }
+
+        .sidebar-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .sidebar-btn-login {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .sidebar-btn-login:hover {
+            opacity: 0.9;
+        }
+        .sidebar-btn-signup {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        .sidebar-btn-signup:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+
+        /* Cards */
+        .feature-card, .ecosystem-card, .blog-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover, .ecosystem-card:hover, .blog-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.2);
+        }
+         .welcome{
+            font-size: 1.2rem !important;
+        }
+        .promptstyle{
+            padding: 0.75rem 1.5rem !important;
+            font-size: 0.75rem !important;
+        }
+        .promptstyle2{
+            font-size: 1.8rem !important;
+        }
+        .promptstyle3{
+            font-size: 1.5rem !important;
+        }
+        input:placeholder-shown, input::placeholder{
+            line-height: 1.6; font-weight: 700; font-family: 'Inter', 'Open Sans', 'Noto Sans', sans-serif; font-feature-settings: 'calt', 'liga'; font-size: 17px; font-variation-settings: normal;
+        }
+        @media screen and (max-width: 800px) {
+            .promptstyle3{
+                font-size: 1.3rem !important;
+                
+            }
+            .but1{
+                font-size: 0.7rem !important;
+            }
+            .lg-b{
+                font-size: 0.8rem !important;
+                padding: 8px 16px !important;
+                text-align: center;
+            }
+            /* Added a safe margin to ensure no overflow on very small screens */
+            .hero-content-container {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+        
+        /* NEW: Styles for Auth Modals */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .auth-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .auth-modal.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: color 0.2s ease;
+        }
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+        }
+        .modal-input {
+            width: 100%;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+        .modal-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-top: 1.5rem;
+        }
+        .modal-switch {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .modal-switch span {
+            color: var(--accent-purple);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .auth-error-msg { /* Used by both login/signup error <p> tags */
+            color: #f87171; /* Red-400 */
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+        
+      /* NEW: Chat Bubble Styles */
+.chat-container {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 1.5rem;
+    max-height: 50vh; /* Limit height and allow scroll */
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    /* Match chat background */
+    background-color: var(--background-color, #0f0f0f); /* fallback for dark mode */
+    border-radius: 1rem;
+    padding: 1rem;
+    scrollbar-gutter: stable;
+}
+
+/* Scrollbar styling for modern browsers */
+.chat-container::-webkit-scrollbar {
+    width: 6px; /* Minimal width */
+}
+
+.chat-container::-webkit-scrollbar-track {
+    background: var(--background-color, #0f0f0f); /* Match the container background */
+    border-radius: 1rem;
+}
+
+.chat-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15); /* Soft contrast */
+    border-radius: 1rem;
+    transition: background 0.3s ease;
+}
+
+.chat-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* For Firefox */
+.chat-container {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.15) var(--background-color, #0f0f0f);
+}
+
+        .chat-bubble {
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            max-width: 85%;
+            word-wrap: break-word; /* Ensure long words break */
+            white-space: pre-wrap; /* Respect newlines in response */
+        }
+
+        .chat-bubble-user {
+            background-color: var(--accent-purple);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+            align-self: flex-end; /* Align user messages to the right */
+        }
+
+        .chat-bubble-ai {
+            background-color: var(--bg-card);.chat-bubble-ai {
+    background-color: #f5f5f5;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0;
+    position: relative;
+}
+
+.chat-bubble-buttons {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+}
+
+.chat-btn {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+}
+
+.copy-btn { background-color: #34d399; color: white; }
+.share-btn { background-color: #3b82f6; color: white; }
+
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 0.25rem;
+            align-self: flex-start; /* Align AI messages to the left */
+        }
+        
+        .chat-bubble-ai.loading {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+
+    </style>
+</head>
+<body class="antialiased">
+<!-- === UPDATED SIDEBAR === 
+<nav id="sidebar" class="fixed top-0 left-0 z-50 w-64 h-full bg-bg-card text-text-primary p-4 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    
+     Logo/Header 
+    <div class="flex items-center justify-between pb-4 border-b border-border-color">
+        <a href="index.html" class="flex items-center space-x-2">
+            <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+        </a>
+        <button id="sidebar-close-btn" class="p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-white/10 lg:hidden">
+            <i class="fa-solid fa-times text-xl"></i>
+        </button>
+    </div>
+
+     GUEST UI: Centered Login/Signup 
+    <div class="flex-grow flex flex-col items-center justify-center guest-ui">
+        <div class="flex flex-col space-y-3 w-full max-w-xs">
+            <a href="#" id="login-btn-sidebar" class="sidebar-btn sidebar-btn-login">
+                <i class="fa-solid fa-right-to-bracket mr-2"></i> Log In
+            </a>
+            <a href="#" id="signup-btn-sidebar" class="sidebar-btn sidebar-btn-signup">
+                <i class="fa-solid fa-user-plus mr-2"></i> Sign Up
+            </a>
+        </div>
+    </div>
+
+     AUTH UI: Main Links (Top) 
+    <div class="flex-grow py-6 space-y-2 auth-ui" style="display: none; overflow-y: auto;">
+         This is where history will be loaded 
+        <div id="history-list-container" class="space-y-1">
+             History items will be injected here by auth.js 
+        </div>
+    </div>
+
+     AUTH UI: Settings/Account/Logout (Bottom) 
+    <div class="pt-4 border-t border-border-color auth-ui" style="display: none;">
+        <a href="#" class="sidebar-link">  You can link this to settings.html 
+            <i class="fa-solid fa-cog"></i> Settings
+        </a>
+        <a href="#" class="sidebar-link"> 
+            <i class="fa-solid fa-user"></i> My Account
+        </a>
+        <button id="logout-btn-sidebar" class="sidebar-btn" style="width: 100%; margin-top: 0.75rem; background-color: rgba(239, 68, 68, 0.2); color: #f87171; text-align: center; padding: 0.75rem 1rem; border-radius: 0.5rem; font-weight: 600; transition: all 0.2s ease;">
+            <i class="fa-solid fa-right-from-bracket mr-2"></i> Log Out
+        </button>
+    </div>
+
+</nav>
+ === END UPDATED SIDEBAR === -->
+<!----
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden"></div>
+<button id="menu-toggle-btn" class="fixed top-5 left-4 z-30 p-2 rounded-md text-text-primary bg-bg-card/50 backdrop-blur-sm lg:hidden">
+    <i class="fa-solid fa-bars text-xl"></i>
+</button>
+<div class="lg:pl-64">
+-->
+<header id="main-header" class="header fixed top-0 left-0  right-0 z-20 border-b border-transparent" style="display: flex; justify-content: flex-end; padding-top: 20px;">
+    <div style="width:100%; display:grid; grid-template-columns:1fr 1fr;">    
+    <div class="" style="display:flex; justify-content:start; align-items:start;">
+        <a href="index.html" class="flex items-center space-x-2">
+            <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+        </a>
+        <!--<button id="sidebar-close-btn" class="p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-white/10 lg:hidden">
+            <i class="fa-solid fa-times text-xl"></i>
+        </button>-->
+    </div>
+
+    <div style="display: grid; place-content: end;place-items: end; padding-right: 20px;">  
+        <a href="services.html" class=" md:inline-block btn btn-secondary px-5 py-2" style="background-color: rgba(255, 255, 255, 0.12);">
+            Let's Build
+        </a>
+    </div>
+    </div> 
+</header>
+
+<main>
+
+<!-- === UPDATED HERO SECTION === -->
+<section class="hero-section flex items-center justify-center pt-24 lg:pt-0">
+    <div class="relative z-10 px-4 max-w-3xl mx-auto hero-content-container w-full"> 
+        
+        <!-- NEW: Chat container -->
+        <div id="chat-container" class="chat-container" style="margin-top: 80px;">
+            <!-- Chat messages will be injected here by auth.js -->
+        </div>
+
+        <div class="" style="margin-top: 10px;"> <!-- Reduced margin-top -->
+            
+            <!-- Hide "What would you like to create..." if chat has started -->
+            <h1 id="hero-title" class=" tracking-tighter fade-in text-5xl font-semibold text-center text-black dark:text-white tracking-tight" style="padding-top: 0px; display: grid; place-content: center; font-size: 48px; ">
+                Ask CreatorsAI
+            </h1>
+            
+            <!-- This is the input form -->
+    <div id="prompt-form" style="padding-left: 5px; margin-left: 0; background-color: rgba(255, 255, 255, 0.12); border-radius: 16px; border:1px solid var(--border-color); box-sizing: border-box; color: rgba(255, 255, 255); display: flex; flex-direction: column; font-size: 17px; padding: 16px; padding-right: 0; padding-left: 0; position: relative; width:100%;" class="mt-8 mx-auto fade-in fade-in-delay-1 relative flex w-full flex-col overflow-hidden rounded-2xl py-4 pl-4 pr-[112px]">
+    
+        <div class="" style="margin-left: 0; padding-left: 0; padding-right: 0; margin-right: 0; width: 100%;;">
+            <textarea
+  id="prompt-input"
+  placeholder="A business plan for a sustainable fashion line..."
+  class="w-full bg-transparent placeholder-gray-500 resize-none focus:outline-none p-3"
+  style="
+    height: 100px;
+    width: 100%;
+    max-height: 100px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    line-height: 1.6;
+    font-family: 'Inter', 'Open Sans', 'Noto Sans', sans-serif;
+    font-size: 17px;
+    color: white;
+    padding-right: 0;
+    box-sizing: border-box;
+  "></textarea>
+
+            <div class="absolute bottom-3 right-3 flex justify-end">
+            <button
+                id="generate-btn"
+                type="button"
+                aria-label="Send prompt"
+                class="bg-white/10 hover:bg-white/20 text-gray-900 h-9 w-9 rounded-full flex items-center justify-center transition-transform hover:scale-105"
+            >
+                <svg
+                width="24"
+                height="24"
+                viewBox="0 0 32 32"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                >
+                <path
+                    d="M16 22L16 10M16 10L11 15M16 10L21 15"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+                </svg>
+            </button>
+            </div>
+</div>
+</div>
+        
+        <div class="fade-in fade-in-delay-3 max-w-2xl mx-auto mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <button onclick="window.location.href = 'about.html'" class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full but1 px-3 py-1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5) ">
+                About Us 
+            </button>
+            <button onclick="window.location.href = 'image.html'" class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3 but1 py-1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)">
+                AI Image PhotoShoot Studio 
+            </button>
+
+            <button onclick="window.location.href = 'blog.html'" class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3 py-1 but1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)">
+                Blog
+            </button>
+            <button 
+                class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3 but1 py-1 sm:px-5 sm:py-2 transition-all duration-300" 
+                
+                style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)"
+                
+                onclick="window.location.href = 'mailto:hello@creatorsai.ai?subject=Inquiry%20from%20Your%20Website&body=Hello,%0A%0AI%20am%20interested%20in%20your%20services...'"
+                >
+                Contact Us
+            </button>
+            <button onclick="window.location.href = 'prompt-generator.html'" class="suggestion-button hover:bg-cyan-800 text-cyan-300 text-sm px-3 py-1 sm:px-5 sm:py-2 transition-all duration-300 but1" style="background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5);;">
+                Free Prompt Generator
+            </button>
+            <button onclick="window.location.href = 'seo-tag-generator.html'" class="suggestion-button bg-cyan-900/50 hover:bg-cyan-800 text-cyan-300 text-sm border border-cyan-700 rounded-full px-3 but1 py-1 sm:px-5 sm:py-2 transition-all duration-300" style="color: white; background-color: inherit; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); color:rgba(255, 255, 255, 0.5)">
+                Seo Tags Generator 
+            </button>
+
+        
+        </div>
+    </div>
+</section>
+<!-- === END UPDATED HERO SECTION === -->
+
+
+<section id="our-vision" class="py-20 sm:py-32 text-center">
+    <div class="max-w-3xl mx-auto px-6">
+        <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Make Creation Effortless.</h2>
+        <p class="mt-6 text-lg text-text-secondary leading-relaxed">
+CreatorsAI is the AI-powered operating system for modern creators helping people and brands create, automate, and grow intelligently.
+        </p>
+        <div class="mt-10">
+            <a href="about.html" class="btn btn-secondary px-8 py-3">Learn More About Us</a>
+        </div>
+    </div>
+</section>
+
+<section id="ecosystem" class="py-20 sm:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-3xl mx-auto">
+            <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">The CreatorsAI Ecosystem</h2>
+            <p class="mt-4 text-lg text-text-secondary">A complete AI-powered infrastructure that helps creators create, automate, amplify, monetize, and collaborate — all in one hub.</p>
+        </div>
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">🎨</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">CREATE</h3>
+                <p class="mt-1 text-accent-purple">Create faster, look better, sell smarter.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Photo & Video Studio</li>
+                    <li>AI Book & Course Publishing</li>
+                    <li>AI Branding & Design Hub</li>
+                    <li>AI Music & Voice Lab</li>
+                    <li>AI Template Packs & Prompt Kits</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">⚙️</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">AUTOMATE</h3>
+                <p class="mt-1 text-accent-purple">Automate the busy, amplify the genius.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Agents & Digital Employees</li>
+                    <li>AI Systems Integration</li>
+                    <li>AI Workflow Design & Optimization</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">📣</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">AMPLIFY</h3>
+                <p class="mt-1 text-accent-purple">Amplify your reach with intelligent automation.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Content Engines</li>
+                    <li>AI Ad Creative Generators</li>
+                    <li>AI Social Media Automation</li>
+                    <li>CRM & AI Email Campaigns</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6">
+                <span class="text-3xl">💰</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">MONETIZE</h3>
+                <p class="mt-1 text-accent-purple">Turn your ideas into income.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>AI Shop Builder</li>
+                    <li>Affiliate + Marketplace Ecosystem</li>
+                    <li>AI Audience Growth Tools</li>
+                </ul>
+            </div>
+            <div class="ecosystem-card p-6 md:col-span-2 lg:col-span-1">
+                <span class="text-3xl">🎓</span>
+                <h3 class="font-grotesk text-xl font-semibold mt-4">LEARN & COLLABORATE</h3>
+                <p class="mt-1 text-accent-purple">Learn, launch, and grow with AI.</p>
+                <ul class="mt-4 space-y-2 text-text-secondary list-disc list-inside">
+                    <li>CreatorsAI University</li>
+                    <li>AI Creators Hub</li>
+                    <li>Mentorship & Partnerships</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="blog" class="py-20 sm:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-3xl mx-auto">
+            <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Explore What Creators Are Building</h2>
+            <p class="mt-4 text-lg text-text-secondary">Real projects, real people, powered by CreatorsAI.</p>
+        </div>
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <a href="blog.html#post-1" class="blog-card group">
+                <div class="w-full h-72 md:h-96 object-cover rounded-xl my-10" style="background-image: url('blog1.jpg'); background-size: cover;"></div>
+                <div class="p-6">
+                    <h3 class="font-grotesk text-xl font-semibold text-text-primary group-hover:text-accent-purple transition">The Birth of CreatorsAI</h3> <p class="mt-2 text-text-secondary">There comes a moment in every era when creativity needs a new home. Not just another tool, but a place where vision, technology, and soul meet...</p>
+                </div>
+            </a>
+
+            <a href="blog.html#post-2" class="blog-card group">
+                <div class="w-full h-72 md:h-96 object-cover rounded-xl my-10" style= 'background-image: url("blog2.jpg"); background-size: cover;'></div>
+                <div class="p-6">
+                    <h3 class="font-grotesk text-xl font-semibold text-text-primary group-hover:text-accent-purple transition">The Future Belongs to the Creator</h3>
+                    <p class="mt-2 text-text-secondary">We live in a world overflowing with tools, trends, and technologies. Yet, the most powerful force in this new era isn’t code — it’s creativity...</p>
+                </div>
+            </a>
+
+            <a href="blog.html#post-3" class="blog-card group">
+                <div class="w-full h-72 md:h-96 object-cover rounded-xl my-10" style="background-image: url('blog3.jpg'); background-size: cover;" ></div>
+                <div class="p-6">
+                    <h3 class="font-grotesk text-xl font-semibold text-text-primary group-hover:text-accent-purple transition">Behind the Studio — Building the Dream</h3>
+                    <p class="mt-2 text-text-secondary">Every incredible creation begins in a small room with messy notes, big dreams, and unshakable faith. Behind CreatorsAI is not just technology...</p>
+                </div>
+            </a>
+
+        </div>
+        <div class="mt-16 text-center">
+            <a href="blog.html" class="btn btn-secondary px-8 py-3">Read the Blog</a>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer id="footer" class="bg-bg-dark border-t border-border-color mt-20">
+  <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+    
+    <div class="mt-10">
+        <a 
+          href="https://calendly.com/hello-creatorsai/30min"  target="_blank" 
+          class="btn btn-primary px-8 py-3"
+        >
+          Book a Call With Us
+        </a>
+    </div>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="blog.html" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="services.html" class="text-text-secondary hover:text-text-primary transition">Services</a>
+      <a href="mailto:hello@creatorsai.ai?subject=Inquiry%20from%20Your%20Website&body=Hello,%0A%0AI%20am%20interested%20in%20your%20services..." class="text-text-secondary hover:text-text-primary transition">Contact</a>
+    </div>
+
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://www.facebook.com/share/17e9yUmpFm/" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://www.instagram.com/thecreators_ai?igsh=MW85MzB4anEwazZkbw==" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://www.linkedin.com/company/thecreatorsai/about/?viewAsMember=true" target="_blank" class="text-text-secondary hover:text-[#0077B5] transition">
+        <i class="fab fa-linkedin-in"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+</div>
+
+<!-- NEW: Auth Modals -->
+<div id="login-modal" class="auth-modal">
+    <div class="modal-content">
+        <i class="fa-solid fa-times modal-close-btn" data-modal="login-modal"></i>
+        <h2 class="font-grotesk text-2xl font-bold text-center">Welcome Back</h2>
+        <p class="text-center text-text-secondary mt-2">Log in to access your history.</p>
+        <form id="login-form" class="mt-6">
+            <div>
+                <label for="login-email" class="font-medium text-sm">Email</label>
+                <input type="email" id="login-email" class="modal-input" required>
+            </div>
+            <div class="mt-4">
+                <label for="login-password" class="font-medium text-sm">Password</label>
+                <input type="password" id="login-password" class="modal-input" required>
+            </div>
+            <p id="auth-error-msg-login" class="auth-error-msg"></p>
+            <button type="submit" class="btn btn-primary modal-btn">
+                Log In
+            </button>
+        </form>
+        <p class="modal-switch">Don't have an account? <span data-switch="signup-modal">Sign Up</span></p>
+    </div>
+</div>
+
+<div id="signup-modal" class="auth-modal">
+    <div class="modal-content">
+        <i class="fa-solid fa-times modal-close-btn" data-modal="signup-modal"></i>
+        <h2 class="font-grotesk text-2xl font-bold text-center">Create Account</h2>
+        <p class="text-center text-text-secondary mt-2">Save your creations and history.</p>
+        <form id="signup-form" class="mt-6">
+            <div>
+                <label for="signup-email" class="font-medium text-sm">Email</label>
+                <input type="email" id="signup-email" class="modal-input" required>
+            </div>
+            <div class="mt-4">
+                <label for="signup-password" class="font-medium text-sm">Password</label>
+                <input type="password" id="signup-password" class="modal-input" required minlength="6">
+            </div>
+            <p id="auth-error-msg-signup" class="auth-error-msg"></p>
+            <button type="submit" class="btn btn-primary modal-btn">
+                Sign Up
+            </button>
+        </form>
+        <p class="modal-switch">Already have an account? <span data-switch="login-modal">Log In</span></p>
+    </div>
+</div>
+<!-- END Auth Modals -->
+
+
+<script>
+const textarea = document.getElementById("prompt-input");
+textarea.addEventListener("input", () => {
+  textarea.scrollTop = textarea.scrollHeight;
+});
+    // This script contains only the non-auth, non-chat UI logic.
+    // All chat, history, and auth logic is in auth.js.
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById("prompt-input");
+  if (textarea && textarea.value.trim() === "") {
+    textarea.value = "";
+  }
+        // Sticky header
+        const header = document.getElementById('main-header');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            });
+        }
+
+        // Hero placeholder rotation
+        const promptInput = document.getElementById('prompt-input');
+        if (promptInput) {
+            const placeholders = [
+                "A business plan for a sustainable fashion line.",
+                "A viral launch campaign for my course.",
+                "Product visuals for my new skincare brand.",
+                "My first eBook in 7 days.",
+                "A logo for a futuristic tech startup.",
+                "Social media content for the next month.",
+            ];
+            let currentIndex = 0;
+
+            setInterval(() => {
+                promptInput.classList.add('placeholder-fade');
+                setTimeout(() => {
+                    currentIndex = (currentIndex + 1) % placeholders.length;
+                    promptInput.placeholder = placeholders[currentIndex];
+                    promptInput.classList.remove('placeholder-fade');
+                }, 500); // Must match CSS transition duration
+            }, 3000); // Time between placeholder changes
+        }
+
+        // ===== SCRIPT FOR SIDEBAR (UPDATED) =====
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const toggleBtn = document.getElementById('menu-toggle-btn'); // Mobile Open Button
+        const closeBtn = document.getElementById('sidebar-close-btn'); // Mobile Close Button
+
+        function toggleSidebar() {
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+        }
+
+        // Open button (hamburger)
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', toggleSidebar);
+        }
+
+        // Close button (X inside sidebar)
+        if (closeBtn) {
+            closeBtn.addEventListener('click', toggleSidebar);
+        }
+
+        // Overlay click
+        if (overlay) {
+            overlay.addEventListener('click', toggleSidebar);
+        }
+        // ===================================
+    });
+</script>
+
+<!--
+This script is responsible for all authentication,
+chat history, and chat interaction logic.
+-->
+<script src="auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</body>
+</html>
+

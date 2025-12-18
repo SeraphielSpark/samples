@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About Us - CreatorsAI</title>
+    <meta name="description" content="Learn about the mission, vision, and team behind CreatorsAI, the operating system for the Creator Economy 3.0.">
+    <meta name="keywords" content="About CreatorsAI, AI creator team, creator economy mission, AI for creators">
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+    <link rel="shortcut icon" href="favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+    <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12; /* Deep Navy/Black */
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7; /* Electric Purple */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+        .fade-in-delay-1 { animation-delay: 0.2s; }
+        .fade-in-delay-2 { animation-delay: 0.4s; }
+        .fade-in-delay-3 { animation-delay: 0.6s; }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom-color: var(--border-color);
+        }
+
+        /* Hero Section Glow */
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70vw;
+            max-width: 900px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent 60%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+
+        /* Cards */
+        .content-card, .team-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.2);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<header id="main-header" class="header fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-transparent">
+    <a href="index.html" class="flex items-center space-x-2">
+        <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+    </a>
+    <nav class="hidden md:flex items-center space-x-6">
+        <a href="index.html#ecosystem" class="text-text-secondary hover:text-text-primary transition">Ecosystem</a>
+        <a href="index.html#blog" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+        <a href="about.html" class="text-text-primary font-semibold">About Us</a>
+    </nav>
+    <a href="index.html" class="md:inline-block btn btn-secondary px-5 py-2" style="background-color: rgba(255, 255, 255, 0.12);">
+        Start Creating
+    </a>
+</header>
+
+<main>
+
+    <section class="relative pt-48 pb-32 text-center">
+        <div class="hero-glow"></div>
+        <div class="relative z-10 max-w-4xl mx-auto px-6">
+            <h1 class="font-grotesk text-4xl md:text-6xl font-bold tracking-tighter fade-in">
+                We're Building the Future of Creativity.
+            </h1>
+            <p class="mt-6 text-lg md:text-xl text-text-secondary max-w-2xl mx-auto fade-in fade-in-delay-1">
+                CreatorsAI is more than a suite of tools it's the intelligent backbone for the next generation of creators, innovators, and entrepreneurs.
+            </p>
+        </div>
+    </section>
+
+    <section class="py-20 sm:py-32">
+        <div class="max-w-4xl mx-auto px-6"> <div class="fade-in fade-in-delay-2">
+                <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter text-center">Brand Story</h2>
+                
+                <p class="mt-8 text-text-secondary text-lg leading-relaxed">
+                    CreatorsAI was born from a simple truth: the future belongs to those who create. But creation today looks different. It’s not limited to influencers or artists. Every entrepreneur, educator, strategist, and innovator is a creator building value through ideas, knowledge, and technology.
+                </p>
+                <p class="mt-6 text-text-secondary text-lg leading-relaxed">
+                    CreatorsAI exists to empower these modern creators. We combine human imagination with artificial intelligence to help people and brands create faster, automate smarter, and grow bigger.
+                </p>
+                <p class="mt-6 text-text-secondary text-lg leading-relaxed">
+                    We’re building the intelligent backbone for the Creator Economy 3.0  where creativity, strategy, and technology work together to make progress effortless.
+                </p>
+                <p class="mt-6 text-text-secondary text-lg leading-relaxed">
+                    Whether you’re launching a business, writing a book, scaling your marketing, or automating workflows, CreatorsAI is your ecosystem for doing it all intelligently.
+                </p>
+                
+                <p class="mt-8 text-accent-purple font-semibold text-xl leading-relaxed text-center">
+                    Our mission is to make creation effortless, automation natural, and growth inevitable.
+                </p>
+            </div>
+        </div>
+    </section>
+    <section id="who-we-serve" class="py-20 sm:py-32 bg-bg-card border-y border-border-color">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">Who We Serve</h2>
+                <p class="mt-4 text-lg text-text-secondary">
+                    CreatorsAI is for everyone who builds, teaches, designs, innovates, or leads.
+                </p>
+            </div>
+            
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="team-card p-6">
+                    <h3 class="font-grotesk text-xl font-semibold mt-4">Content Creators</h3>
+                    <p class="mt-2 text-text-secondary">Influencers, social media strategists, podcasters, and designers who want to scale content creation and monetization.</p>
+                </div>
+                
+                <div class="team-card p-6">
+                    <h3 class="font-grotesk text-xl font-semibold mt-4">Entrepreneurs</h3>
+                    <p class="mt-2 text-text-secondary">Small business owners, consultants, and founders who need faster ways to plan, brand, and grow.</p>
+                </div>
+                
+                <div class="team-card p-6">
+                    <h3 class="font-grotesk text-xl font-semibold mt-4">Professionals</h3>
+                    <p class="mt-2 text-text-secondary">Marketers, analysts, and operations leaders looking to automate repetitive work.</p>
+                </div>
+                
+                <div class="team-card p-6">
+                    <h3 class="font-grotesk text-xl font-semibold mt-4">Educators and Authors</h3>
+                    <p class="mt-2 text-text-secondary">Course creators, speakers, and trainers ready to publish and scale their impact.</p>
+                </div>
+                
+                <div class="team-card p-6">
+                    <h3 class="font-grotesk text-xl font-semibold mt-4">Agencies and Freelancers</h3>
+                    <p class="mt-2 text-text-secondary">Digital experts who want to deliver more value with less manual effort.</p>
+                </div>
+
+                <div class="team-card p-6 border-accent-purple"> <h3 class="font-grotesk text-xl font-semibold mt-4 text-accent-purple">One Intelligent Ecosystem</h3>
+                    <p class="mt-2 text-text-secondary">CreatorsAI unites them all, helping every creator work smarter and amplify their potential.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+<footer id="footer" class="bg-bg-dark  border-border-color mt-20">
+  <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+
+    <div class="mt-10">
+        <a 
+          href="https://calendly.com/hello-creatorsai/30min"  target="_blank" 
+          class="btn btn-primary px-8 py-3"
+        >
+          Book a Call With Us
+        </a>
+    </div>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="index.html#blog" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="mailto:hello@creatorsai.ai?subject=Inquiry%20from%20Your%20Website&body=Hello,%0A%0AI%20am%20interested%20in%20your%20services..." class="text-text-secondary hover:text-text-primary transition">Contact</a>
+    </div>
+
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://www.facebook.com/share/17e9yUmpFm/" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://www.instagram.com/thecreators_ai?igsh=MW85MzB4anEwazZkbw==" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://www.linkedin.com/company/thecreatorsai/about/?viewAsMember=true" target="_blank" class="text-text-secondary hover:text-[#0077B5] transition">
+        <i class="fab fa-linkedin-in"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sticky header
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

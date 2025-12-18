@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Hashtag Generator for Posts</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #f8f9fa, #dfe6e9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      width: 450px;
+      text-align: center;
+    }
+    h2 {
+      color: #2d3436;
+      margin-bottom: 20px;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      padding: 12px;
+      font-size: 15px;
+      resize: none;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 25px;
+      background: #0984e3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #74b9ff;
+    }
+    .result {
+      margin-top: 25px;
+      background: #f1f2f6;
+      padding: 15px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      text-align: left;
+      font-size: 15px;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      background: #00b894;
+    }
+    .copy-btn:hover {
+      background: #55efc4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>✨ AI Hashtag Generator for Posts</h2>
+    <textarea id="post" placeholder="Write or paste your post caption..."></textarea>
+    <button onclick="generate()">Generate Hashtags</button>
+    <div id="result" class="result"></div>
+    <button id="copyBtn" class="copy-btn" style="display:none;" onclick="copyText()">Copy Result</button>
+  </div>
+
+  <script>
+    async function generate() {
+      const post = document.getElementById("post").value;
+      const result = document.getElementById("result");
+      const copyBtn = document.getElementById("copyBtn");
+
+      if (!post.trim()) {
+        result.textContent = "Please enter a post caption first.";
+        copyBtn.style.display = "none";
+        return;
+      }
+
+      result.textContent = "Generating hashtags... ⏳";
+      copyBtn.style.display = "none";
+
+      const res = await fetch("https://content-creator-assistance.onrender.com/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ post })
+      });
+
+      const data = await res.json();
+      if (data.result) {
+        result.textContent = data.result;
+        copyBtn.style.display = "inline-block";
+      } else {
+        result.textContent = "Error: " + data.error;
+      }
+    }
+
+    function copyText() {
+      const text = document.getElementById("result").textContent;
+      navigator.clipboard.writeText(text);
+      alert("Copied to clipboard! 📋");
+    }
+  </script>
+</body>
+</html>

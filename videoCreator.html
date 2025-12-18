@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text & Image to Video Maker</title>
+    <style>
+        /* ---  General Styling & Layout --- */
+        :root {
+            --background-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --text-color: #333;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --disabled-color: #e9ecef;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--container-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-field,
+        .textarea-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-field:focus,
+        .textarea-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .submit-button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .submit-button:disabled {
+            background-color: #a0c9ff;
+            cursor: not-allowed;
+        }
+        
+        .submit-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        /* --- Security Warning --- */
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- File Upload Area --- */
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+            position: relative;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--primary-color);
+            background-color: #f8f9fa;
+        }
+
+        .drop-zone-text {
+            color: #6c757d;
+        }
+
+        #fileInput {
+            display: none;
+        }
+        
+        #imagePreview {
+            max-width: 100%;
+            max-height: 150px;
+            margin-top: 1rem;
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+        }
+
+        /* --- Status and Output Area --- */
+        .status-container {
+            margin-top: 2rem;
+            display: none; /* Hidden by default */
+        }
+
+        #log {
+            background-color: #2b2b2b;
+            color: #f1f1f1;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 1rem;
+            border-radius: 8px;
+            height: 150px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .log-entry {
+            display: block;
+        }
+
+        .log-entry.info { color: #87cefa; }
+        .log-entry.success { color: #98fb98; }
+        .log-entry.error { color: #ff6b6b; }
+
+        progress {
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            margin-top: 1rem;
+            display: none; /* Hidden by default */
+        }
+
+        progress::-webkit-progress-bar {
+            background-color: var(--disabled-color);
+            border-radius: 6px;
+        }
+
+        progress::-webkit-progress-value {
+            background-color: var(--success-color);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+
+        #result {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .download-button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--success-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: background-color 0.2s;
+        }
+
+        .download-button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>AI Video Maker</h1>
+        <p style="text-align: center; margin-top: -1rem; margin-bottom: 2rem;">Turn your text and images into a short video.</p>
+
+        <div class="form-group">
+            <label for="apiKey">Step 1: Enter your Shotstack API Key</label>
+            <div class="warning">
+                <strong>⚠️ Important:</strong> Your API key is used directly in the browser. This is safe for personal use but should never be deployed on a public website.
+            </div>
+            <input type="password" id="apiKey" class="input-field" placeholder="Enter your 'sandbox' or 'prod' key here">
+        </div>
+
+        <form id="videoForm">
+            <fieldset id="formFieldset" disabled>
+
+                <div class="form-group">
+                    <label for="textPrompt">Step 2: Write your video text</label>
+                    <textarea id="textPrompt" class="textarea-field" rows="3" placeholder="e.g., Exploring the beautiful coastlines of Portugal.">Welcome to our latest adventure!</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="fileInput">Step 3: Upload your image</label>
+                    <div id="dropZone" class="drop-zone">
+                        <span class="drop-zone-text">Drag & drop an image here, or click to select a file.</span>
+                        <input type="file" id="fileInput" accept="image/*">
+                        <img id="imagePreview" src="" alt="Image Preview"/>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitButton" class="submit-button">✨ Create Video</button>
+
+            </fieldset>
+        </form>
+
+        <div id="statusContainer" class="status-container">
+            <h3>Render Progress</h3>
+            <pre id="log"></pre>
+            <progress id="progressBar" value="0" max="100"></progress>
+            <div id="result"></div>
+        </div>
+    </div>
+
+<script>
+    // --- 1. CONFIGURATION & DOM REFERENCES ---
+    const SHOTSTACK_RENDER_URL = 'https://api.shotstack.io/stage';
+    const SHOTSTACK_INGEST_URL  = 'https://api.shotstack.io/ingest/v1';
+    let apiKey = '';
+
+    // DOM Elements
+    const apiKeyInput = document.getElementById('apiKey');
+    const formFieldset = document.getElementById('formFieldset');
+    const videoForm = document.getElementById('videoForm');
+    const textPromptInput = document.getElementById('textPrompt');
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const imagePreview = document.getElementById('imagePreview');
+    const submitButton = document.getElementById('submitButton');
+    
+    const statusContainer = document.getElementById('statusContainer');
+    const logElement = document.getElementById('log');
+    const progressBar = document.getElementById('progressBar');
+    const resultElement = document.getElementById('result');
+
+    // --- 2. HELPER FUNCTIONS ---
+
+    /**
+     * Logs messages to the on-screen console.
+     * @param {string} message - The message to log.
+     * @param {string} type - 'info', 'success', or 'error'.
+     */
+    function logger(message, type = 'info') {
+        const entry = document.createElement('span');
+        entry.className = `log-entry ${type}`;
+        entry.textContent = `> ${message}`;
+        logElement.appendChild(entry);
+        logElement.scrollTop = logElement.scrollHeight; // Auto-scroll
+    }
+    
+    /**
+     * A utility to pause execution.
+     * @param {number} ms - Milliseconds to wait.
+     */
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // --- 3. UI & EVENT HANDLERS ---
+    
+    /**
+     * Initialize all event listeners.
+     */
+    function initialize() {
+        apiKeyInput.addEventListener('input', handleApiKeyInput);
+        videoForm.addEventListener('submit', handleFormSubmit);
+
+        // Drag and drop event listeners
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', handleFileDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+    }
+
+    /**
+     * Enables the form once an API key is entered.
+     */
+    function handleApiKeyInput() {
+        apiKey = apiKeyInput.value.trim();
+        if (apiKey) {
+            formFieldset.disabled = false;
+        } else {
+            formFieldset.disabled = true;
+        }
+    }
+
+    /**
+     * Handles the selection of a file, either by click or drop.
+     * @param {File} file - The selected image file.
+     */
+    function processFile(file) {
+         if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                dropZone.querySelector('.drop-zone-text').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            logger('Please select a valid image file.', 'error');
+        }
+    }
+
+    function handleFileDrop(e) {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        fileInput.files = e.dataTransfer.files; // Sync with file input
+        processFile(file);
+    }
+    
+    function handleFileSelect(e) {
+        const file = e.target.files[0];
+        processFile(file);
+    }
+
+    /**
+     * Disables the form and shows the status container during processing.
+     * @param {boolean} isProcessing - True if processing has started.
+     */
+    function setProcessingState(isProcessing) {
+        formFieldset.disabled = isProcessing;
+        submitButton.disabled = isProcessing;
+        submitButton.textContent = isProcessing ? 'Creating, please wait...' : '✨ Create Video';
+        statusContainer.style.display = isProcessing ? 'block' : 'none';
+        if(isProcessing) {
+            // Clear previous results
+            logElement.innerHTML = '';
+            resultElement.innerHTML = '';
+            progressBar.style.display = 'none';
+            progressBar.value = 0;
+        }
+    }
+
+    // --- 4. SHOTSTACK API INTERACTION ---
+
+    /**
+     * Uploads the user's image to Shotstack's ingest service.
+     * @param {File} file - The image file to upload.
+     * @returns {Promise<string|null>} The ingest ID or null on failure.
+     */
+    async function uploadImage(file) {
+        logger('Step 1: Preparing image for upload...');
+        
+        let sourceResponse;
+        try {
+            const response = await fetch(`${SHOTSTACK_INGEST_URL}/source`, {
+                method: 'POST',
+                headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ "filename": file.name })
+            });
+            sourceResponse = await response.json();
+            if (!response.ok) throw new Error(sourceResponse.message);
+        } catch (error) {
+            logger(`Error getting signed URL: ${error.message}`, 'error');
+            return null;
+        }
+
+        const { id: ingestId, url: signedUrl } = sourceResponse.response;
+        logger('Successfully got upload URL.');
+
+        try {
+             logger('Uploading image...');
+            const uploadResponse = await fetch(signedUrl, { method: 'PUT', body: file });
+            if (!uploadResponse.ok) throw new Error('File upload failed.');
+        } catch (error) {
+            logger(`Error uploading file: ${error.message}`, 'error');
+            return null;
+        }
+
+        logger('Image uploaded successfully!', 'success');
+        return ingestId;
+    }
+
+    /**
+     * Submits the final video render request.
+     * @param {string} text - The text prompt.
+     * @param {string} imageIngestId - The ID of the uploaded image.
+     * @returns {Promise<string|null>} The render ID or null on failure.
+     */
+    async function submitRender(text, imageIngestId) {
+        logger('Step 2: Submitting video render job...');
+
+        const videoJson = {
+            timeline: {
+                background: "#000000",
+                tracks: [{ clips: [ { asset: { type: "title", text: text, style: "minimal" }, start: 0.5, length: 4 }, { asset: { type: "image", src: `shotstack://ingest/${imageIngestId}` }, start: 5, length: 5, effect: "zoomIn" } ] } ],
+                soundtrack: { src: "https://shotstack-assets.s3.ap-southeast-2.amazonaws.com/music/unminus/berlin.mp3", effect: "fadeInFadeOut" }
+            },
+            output: { format: "mp4", resolution: "hd" }
+        };
+
+        try {
+            const response = await fetch(`${SHOTSTACK_RENDER_URL}/render`, {
+                method: 'POST',
+                headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+                body: JSON.stringify(videoJson)
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message);
+            
+            logger(`Render job submitted! ID: ${data.response.id}`, 'success');
+            return data.response.id;
+        } catch (error) {
+            logger(`Error submitting render: ${error.message}`, 'error');
+            return null;
+        }
+    }
+    
+    /**
+     * Polls the Shotstack API for the render status.
+     * @param {string} renderId - The ID of the render job.
+     */
+    async function pollStatus(renderId) {
+         logger('Step 3: Waiting for video to render...');
+         progressBar.style.display = 'block';
+
+         while (true) {
+             try {
+                 const response = await fetch(`${SHOTSTACK_RENDER_URL}/render/${renderId}`, { headers: { 'x-api-key': apiKey } });
+                 const data = await response.json();
+                 if (!response.ok) throw new Error(data.message);
+
+                 const { status, progress, url } = data.response;
+                 progressBar.value = progress * 100;
+
+                 if (status === 'done') {
+                     logger('Render complete!', 'success');
+                     resultElement.innerHTML = `<a href="${url}" class="download-button" target="_blank" download>Download Video</a>`;
+                     return;
+                 } else if (status === 'failed') {
+                     throw new Error(data.response.error || 'Render failed for an unknown reason.');
+                 } else {
+                     logger(`Status: ${status}... (${Math.round(progress * 100)}%)`);
+                     await sleep(5000);
+                 }
+             } catch (error) {
+                 logger(`Error polling status: ${error.message}`, 'error');
+                 return;
+             }
+         }
+    }
+
+    // --- 5. MAIN WORKFLOW ---
+    async function handleFormSubmit(event) {
+        event.preventDefault();
+        
+        const textPrompt = textPromptInput.value.trim();
+        const imageFile = fileInput.files[0];
+
+        if (!textPrompt || !imageFile) {
+            alert('Please provide both text and an image.');
+            return;
+        }
+        
+        setProcessingState(true);
+
+        const ingestId = await uploadImage(imageFile);
+        if (!ingestId) {
+            setProcessingState(false);
+            return;
+        }
+
+        const renderId = await submitRender(textPrompt, ingestId);
+        if (!renderId) { setProcessingState(false); return; }
+        
+        await pollStatus(renderId);
+
+        formFieldset.disabled = false;
+        submitButton.textContent = '✨ Create Another Video';
+    }
+
+    // --- KICK IT OFF ---
+    initialize();
+</script>
+</body>
+</html>

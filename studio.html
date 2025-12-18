@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Studio Vibez - CreatorsAI Image Generator</title>
+    <meta name="description" content="Generate stunning, ready-to-use visuals that simplify your creative process and inspire limitless possibilities.">
+    <meta name="keywords" content="AI tools, AI image generator, AI creator, creator economy, AI automation, generative AI, CreatorsAI, Studio Vibez">
+    
+    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="120x120" />
+   <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+   <link rel="shortcut icon" href="favicon/favicon.ico" />
+   <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+   <meta name="apple-mobile-web-app-title" content="CreatorsAi" />
+   <link rel="manifest" href="favicon/site.webmanifest" />
+    <meta name="theme-color" content="#0B0B12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0B0B12; /* Deep Navy/Black */
+            --bg-card: #111119;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border-color: #30363D;
+            --accent-purple: #A855F7; /* Electric Purple */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            scroll-behavior: smooth;
+            background-image:  
+                radial-gradient(circle at 1px 1px, rgba(168, 85, 247, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+        .font-grotesk {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Header */
+        .header { transition: background-color 0.3s ease, border-bottom-color 0.3s ease; }
+        .header-scrolled {
+            background-color: rgba(11, 11, 18, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom-color: var(--border-color);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            transform: scale(1);
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+        }
+        .btn:disabled {
+            background-color: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: scale(1);
+            box-shadow: none;
+        }
+
+        /* Cards */
+        .step-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        .step-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+        }
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            background-color: var(--accent-purple);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-right: 0.75rem;
+        }
+        
+        /* File dropzone */
+        .file-dropzone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            margin-top: 1rem;
+            border: 2px dashed var(--border-color);
+            border-radius: 0.75rem;
+            background-color: rgba(168, 85, 247, 0.05);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .file-dropzone:hover {
+            border-color: var(--accent-purple);
+            background-color: rgba(168, 85, 247, 0.1);
+            color: var(--text-primary);
+        }
+        .file-dropzone i {
+            font-size: 2rem;
+            color: var(--accent-purple);
+        }
+        
+        /* Theme button grid */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        .btn-theme {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 0.5rem;
+            padding: 1rem 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-theme i {
+            font-size: 1.5rem;
+            color: var(--accent-purple);
+            opacity: 0.7;
+        }
+        .btn-theme:hover {
+            background-color: var(--bg-dark);
+            border-color: var(--accent-purple);
+            color: var(--text-primary);
+        }
+        .btn-theme.active {
+            background-color: var(--bg-card);
+            border-color: var(--accent-purple);
+            color: var(--text-primary);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+            transform: scale(1.03);
+        }
+        .btn-theme.active i {
+            opacity: 1;
+        }
+
+        /* Custom Checkbox Style */
+        .form-checkbox {
+            width: 1.25rem; /* 20px */
+            height: 1.25rem;
+            border-radius: 0.25rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-dark);
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .form-checkbox:checked {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+        .form-checkbox:checked::after {
+            content: '\2713'; /* Checkmark */
+            color: white;
+            font-size: 0.875rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .checkbox-label {
+            color: var(--text-secondary);
+            cursor: pointer;
+            line-height: 1.25rem;
+        }
+
+        /* Custom Textarea Style */
+        .form-textarea {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-textarea:focus {
+            border-color: var(--accent-purple);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.5);
+        }
+        
+        /* Results Area */
+        .results-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            margin-top: 2rem;
+        }
+        .results-card img {
+            width: 100%;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .prompt-display-card {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .prompt-display-card h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .prompt-display-card p {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        
+        /* Utility */
+        .hidden {
+            display: none;
+        }
+        .flex-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem; /* 12px */
+            margin-top: 1.5rem; 
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 800px) {
+            .lg-b{
+                font-size: 0.8rem !important;
+                padding: 8px 16px !important;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<header id="main-header" class="header fixed top-0 left-0 right-0 z-50" style=" display: grid; grid-template-columns: 1fr 1fr; padding-top: 20px;">
+    <div style="display: grid; place-content: start; place-items: start; margin-left: 20px;">
+        <a href="index.html" class="flex items-center space-x-2" >
+            <span class="font-grotesk font-bold text-2xl text-text-primary tracking-tight"><img src="icon.png" style="width: 200px;"></span>
+        </a>
+    </div>
+    <div style="display: grid; place-content: end;place-items: end; padding-right: 20px;">    
+        <a href="index.html#ecosystem" class=" md:inline-block btn btn-secondary px-5 py-2" style="background-color: rgba(255, 255, 255, 0.12);">
+            Let's Build
+        </a>
+    </div>    
+</header>
+
+<main>
+
+    <section id="studio-generator" class="py-32 sm:py-40">
+        <div class="max-w-3xl mx-auto px-6">
+            
+            <div class="text-center max-w-3xl mx-auto fade-in">
+                <h1 class="font-grotesk text-4xl md:text-5xl font-bold tracking-tighter">
+                    Your Personal AI Photoshoot Studio.
+                </h1>
+                <p class="mt-4 text-2xl md:text-3xl font-medium text-accent-purple">
+                    Get 40 Studio-Quality Images for a $30 Studio Pass.
+                </p>
+                <p class="mt-6 text-lg text-text-secondary max-w-2xl mx-auto">
+                    Stop paying for expensive photographers or spending hours learning complex software. Upload your product, profile picture, or idea and generate 40 unique, professional-grade visuals in any style. From cinematic shots to minimalist product mockups, your brand's new look is just one click away.
+                </p>
+            </div>
+            
+            <div id="generator-steps" class="mt-16"> <div class="step-card fade-in" style="animation-delay: 0.2s;">
+                    <h3><span class="step-number">1</span> Start with your image</h3>
+                    <div id="file-dropzone" class="file-dropzone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p class="mt-2 font-medium">Click to upload or drag and drop</p>
+                        <p class="text-sm" id="file-name">No file selected</p>
+                    </div>
+                    <input id="file-upload" type="file" class="hidden" accept="image/*" />
+                </div>
+    <button onclick="visionDarkMode(); sparkModal('Testing The Vision Tech Model', 'Containing Over 20 Js Assistance');" style="background-color: blue;">
+        Dark Mode
+    </button>
+
+                <div class="step-card fade-in" style="animation-delay: 0.3s;">
+                    <h3><span class="step-number">2</span> Choose theme & create</h3>
+                    <div id="theme-selector" class="theme-grid">
+                        <button class="btn-theme" data-prompt="A professional studio product shot of [subject], clean background, bright commercial lighting, 8K, hyper-realistic, sharp focus">
+                            <i class="fa-solid fa-box-archive"></i>
+                            Product Shot
+                        </button>
+                        <button class="btn-theme" data-prompt="A cinematic film still of [subject], anamorphic lens flare, moody lighting, wide-angle, teal and orange color grading, epic composition">
+                            <i class="fa-solid fa-film"></i>
+                            Cinematic
+                        </button>
+                        <button class="btn-theme" data-prompt="A 1970s vintage photo of [subject], faded colors, film grain, sepia tones, soft focus, retro aesthetic">
+                            <i class="fa-solid fa-camera-retro"></i>
+                            Vintage
+                        </button>
+                        <button class="btn-theme" data-prompt="A futuristic sci-fi portrait of [subject], holographic elements, neon lights, cyberpunk city background, metallic textures, high-tech">
+                            <i class="fa-solid fa-rocket"></i>
+                            Sci-Fi
+                        </button>
+                        <button class="btn-theme" data-prompt="A digital fantasy art painting of [subject], ethereal lighting, magical elements, highly detailed, style of Artgerm and Greg Rutkowski">
+                            <i class="fa-solid fa-dragon"></i>
+                            Fantasy Art
+                        </button>
+                        <button class="btn-theme" data-prompt="A minimalist composition of [subject], isolated on a plain color background, simple shapes, negative space, modern design">
+                            <i class="fa-solid fa-circle"></i>
+                            Minimalist
+                        </button>
+                    </div>
+                    <input type="hidden" id="selected-prompt-value">
+                    
+                    <div class="flex-container" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+                        <input type="checkbox" id="add-prompt-toggle" class="form-checkbox">
+                        <label for="add-prompt-toggle" class="checkbox-label">Refine with a custom prompt (Optional)</label>
+                    </div>
+                    
+                    <div id="custom-prompt-container" class="hidden" style="margin-top: 1rem;">
+                        <textarea id="custom-prompt-input" class="form-textarea" rows="4"></textarea>
+                    </div>
+
+                    <button id="generate-btn" class="btn btn-primary w-full py-3 text-lg font-semibold" style="margin-top: 1.5rem;" disabled>
+                        <i class="fa-solid fa-sparkles mr-2"></i>
+                        Generate
+                    </button>
+                </div>
+
+            </div>
+
+            <div id="loading-spinner" class="hidden text-center py-10 fade-in">
+                <i class="fa-solid fa-circle-notch spinner text-accent-purple text-6xl"></i>
+                <p class="font-grotesk text-2xl mt-4">Vibez incoming...</p>
+                <p class="text-text-secondary">Your new creation is being generated.</p>
+            </div>
+
+
+            <div id="results-area" class="hidden">
+                <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter text-center">Here's Your New Vibe!</h2>
+                
+                <div class="results-card fade-in">
+                    <img id="result-image" src="https://placehold.co/800x600/111119/30363D?text=Your+Image+Here" alt="Generated image">
+                    <div class="prompt-display-card">
+                        <h4><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Prompt Used</h4>
+                        <p id="result-prompt-text">This is where the prompt that was selected by the theme will be displayed.</p>
+                    </div>
+                    <button id="reset-btn" class="btn btn-secondary w-full py-3 text-lg font-semibold mt-6">
+                        <i class="fa-solid fa-rotate-left mr-2"></i>
+                        Create Another
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<footer id="footer" class="bg-bg-dark border-t border-border-color mt-20">
+  <div class="max-w-7xl mx-auto py-20 px-6 text-center">
+    <h2 class="font-grotesk text-3xl md:text-4xl font-bold tracking-tighter">
+      Let’s Build the Future of Creation
+    </h2>
+    <p class="mt-4 text-lg text-text-secondary max-w-xl mx-auto">
+      Reach out to partner, collaborate, or bring AI to your creative process.
+    </p>
+
+    <div class="mt-10 max-w-md mx-auto">
+      <label for="email-address" class="sr-only">Email address</label>
+      <div class="relative">
+        <input
+          type="email"
+          name="email-address"
+          id="email-address"
+          autocomplete="email"
+          required
+          class="w-full bg-bg-card border border-border-color rounded-full py-3 px-5 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent-purple"
+          placeholder="Join the Creator AI Circle"
+        />
+        <div class="absolute inset-y-0 right-0 flex py-1.5 pr-1.5">
+          <button
+            type="submit"
+            class="inline-flex items-center btn btn-primary px-6"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 flex justify-center space-x-8">
+      <a href="index.html#featured-models" class="text-text-secondary hover:text-text-primary transition">Showcase</a>
+      <a href="index.html#blog" class="text-text-secondary hover:text-text-primary transition">Blog</a>
+      <a href="#" class="text-text-secondary hover:text-text-primary transition">Contact</a>
+    </div>
+
+    <div class="mt-10 flex justify-center space-x-6 text-2xl">
+      <a href="https://www.facebook.com/share/17e9yUmpFm/" target="_blank" class="text-text-secondary hover:text-[#1877F2] transition">
+        <i class="fab fa-facebook"></i>
+      </a>
+      <a href="https://www.instagram.com/thecreators_ai?igsh=MW85MzB4anEwazZkbw==" target="_blank" class="text-text-secondary hover:text-[#E4405F] transition">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://wa.me/234XXXXXXXXXX" target="_blank" class="text-text-secondary hover:text-[#25D366] transition">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+      <a href="https://youtube.com/@yourchannel" target="_blank" class="text-text-secondary hover:text-[#FF0000] transition">
+        <i class="fab fa-youtube"></i>
+      </a>
+    </div>
+
+    <p class="mt-10 text-text-secondary text-sm">
+      &copy; 2025 CreatorsAI. All Rights Reserved.
+    </p>
+  </div>
+</footer>
+<script src="vision.js"></script>
+<script>
+    // --- State variables to track progress ---
+    let fileIsUploaded = false;
+    let themeIsSelected = false;
+
+    // Function to check if the Generate button should be enabled
+    function checkGenerationReady() {
+        const generateBtn = document.getElementById('generate-btn');
+        
+        if (fileIsUploaded && themeIsSelected) {
+            generateBtn.disabled = false;
+            // Update button text to reflect payment
+            generateBtn.innerHTML = '<i class="fa-solid fa-lock mr-2"></i> Pay & Get 40 Images ($30)';
+        } else {
+            generateBtn.disabled = true;
+            let missing = [];
+            if (!fileIsUploaded) missing.push("Upload image");
+            if (!themeIsSelected) missing.push("Select theme");
+            
+            generateBtn.innerText = `Missing: ${missing.join(' & ')}`;
+        }
+    }
+
+    // This function contains the logic that runs *after* payment is successful
+    function startGenerationProcess() {
+        const generatorSteps = document.getElementById('generator-steps');
+        const resultsArea = document.getElementById('results-area');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const addPromptToggle = document.getElementById('add-prompt-toggle');
+        const customPromptInput = document.getElementById('custom-prompt-input');
+        const hiddenPromptValue = document.getElementById('selected-prompt-value');
+        const resultPromptText = document.getElementById('result-prompt-text');
+
+        // Hide the main hero text as well
+        document.querySelector('.text-center.fade-in').classList.add('hidden');
+
+        generatorSteps.classList.add('hidden');
+        loadingSpinner.classList.remove('hidden');
+        
+        let finalPrompt;
+        if (addPromptToggle.checked) {
+            finalPrompt = customPromptInput.value;
+        } else {
+            finalPrompt = hiddenPromptValue.value;
+        }
+
+        // Simulate AI generation
+        setTimeout(() => {
+            loadingSpinner.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+            
+            const displayPrompt = finalPrompt.replace('[subject]', '(your uploaded image)');
+            resultPromptText.innerText = displayPrompt;
+        }, 2500);
+    }
+    
+    // This function triggers the Paystack modal
+    function payWithPaystack() {
+        // In a real app, you'd get the email from a form or user login
+        let userEmail = "customer@example.com"; 
+        
+        // Amount is in the *lowest currency unit* (e.g., kobo for NGN, cents for USD)
+        // $30.00 = 3000 cents
+        let amountInCents = 3000; 
+
+        let handler = PaystackPop.setup({
+            // ************ !! IMPORTANT !! ************
+            // Replace this with your own Paystack Public Key
+            key: 'pk_test_YOUR_PUBLIC_KEY_GOES_HERE', 
+            // *****************************************
+            email: userEmail,
+            amount: amountInCents,
+            currency: 'USD', // Or 'NGN' if you set the price in Naira
+            ref: 'creatorsai-' + Math.floor((Math.random() * 1000000000) + 1), // generates a unique ref
+            
+            // This function is called when payment is successful
+            onSuccess: function(response) {
+                // Payment successful
+                console.log('Payment successful. Reference: ' + response.reference);
+                
+                // NOW we start the image generation
+                startGenerationProcess();
+            },
+            // This function is called when the user closes the modal
+            onClose: function() {
+                console.log('Payment modal closed by user.');
+            }
+        });
+        handler.openIframe();
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- Sticky header ---
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        });
+
+        // --- Generator Logic ---
+
+        // Get elements
+        const generatorSteps = document.getElementById('generator-steps');
+        const resultsArea = document.getElementById('results-area');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        
+        const fileUploadInput = document.getElementById('file-upload');
+        const fileDropzone = document.getElementById('file-dropzone');
+        const fileNameDisplay = document.getElementById('file-name');
+        
+        const themeSelector = document.getElementById('theme-selector');
+        const hiddenPromptValue = document.getElementById('selected-prompt-value');
+        
+        const addPromptToggle = document.getElementById('add-prompt-toggle');
+        const customPromptContainer = document.getElementById('custom-prompt-container');
+        const customPromptInput = document.getElementById('custom-prompt-input');
+        
+        const generateBtn = document.getElementById('generate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultImage = document.getElementById('result-image');
+        
+        // --- Step 1: File Upload ---
+        fileDropzone.addEventListener('click', () => {
+            fileUploadInput.click();
+        });
+        
+        fileUploadInput.addEventListener('change', () => {
+            if (fileUploadInput.files.length > 0) {
+                const fileName = fileUploadInput.files[0].name;
+                fileNameDisplay.innerText = fileName;
+                fileNameDisplay.style.color = 'var(--text-primary)';
+                fileDropzone.style.borderColor = 'var(--accent-purple)';
+                fileIsUploaded = true;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resultImage.src = e.target.result;
+                }
+                reader.readAsDataURL(fileUploadInput.files[0]);
+                
+                checkGenerationReady();
+            }
+        });
+
+        // --- Step 2: Theme Selection ---
+        themeSelector.addEventListener('click', function(e) {
+            const clickedButton = e.target.closest('.btn-theme');
+            if (!clickedButton) return;
+
+            themeSelector.querySelectorAll('.btn-theme').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            clickedButton.classList.add('active');
+            
+            const selectedPrompt = clickedButton.dataset.prompt;
+            hiddenPromptValue.value = selectedPrompt;
+            themeIsSelected = true;
+
+            if (addPromptToggle.checked) {
+                customPromptInput.value = selectedPrompt;
+            }
+            
+            checkGenerationReady();
+        });
+
+        // --- Step 2b: Custom Prompt Toggle ---
+        addPromptToggle.addEventListener('change', () => {
+            if (addPromptToggle.checked) {
+                customPromptContainer.classList.remove('hidden');
+                const currentThemePrompt = hiddenPromptValue.value;
+                if (currentThemePrompt) {
+                    customPromptInput.value = currentThemePrompt;
+                    customPromptInput.placeholder = "Refine the theme's prompt or write your own...";
+                } else {
+                    customPromptInput.value = '';
+                    customPromptInput.placeholder = "Write a new prompt from scratch... (or select a theme first to refine it)";
+                }
+            } else {
+                customPromptContainer.classList.add('hidden');
+            }
+        });
+
+        // --- Step 2c: Generation Button ---
+        generateBtn.addEventListener('click', function() {
+            // Instead of generating, it now calls the payment function
+            payWithPaystack();
+        });
+        
+        // --- Reset Button Logic ---
+        resetBtn.addEventListener('click', function() {
+            resultsArea.classList.add('hidden');
+            generatorSteps.classList.remove('hidden');
+            
+            // Show the hero text again
+            document.querySelector('.text-center.fade-in').classList.remove('hidden');
+
+            // Reset state
+            fileIsUploaded = false;
+            themeIsSelected = false;
+            
+            // Reset file input
+            fileUploadInput.value = '';
+            fileNameDisplay.innerText = 'No file selected';
+            fileNameDisplay.style.color = 'var(--text-secondary)';
+            fileDropzone.style.borderColor = 'var(--border-color)';
+            resultImage.src = 'https://placehold.co/800x600/111119/30363D?text=Your+Image+Here';
+
+            // Reset theme
+            themeSelector.querySelectorAll('.btn-theme').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            hiddenPromptValue.value = '';
+            
+            // Reset prompt toggle
+            addPromptToggle.checked = false;
+            customPromptContainer.classList.add('hidden');
+            customPromptInput.value = '';
+            
+            checkGenerationReady();
+        });
+        
+        // Initial check on load
+        checkGenerationReady();
+    });
+</script>
+
+</body>
+</html>
