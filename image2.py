@@ -54,13 +54,6 @@ app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=3)
 app.config["JWT_SECRET_KEY"] = "super-secret-key"
 app.config["FRONTEND_URL"] ='http://127.0.0.1:5500' #os.environ.get("FRONTEND_URL", "http://127.0.0.1:5500")
 
-# --- Email Configuration ---
-app.config['MAIL_SERVER'] ='smtp.googlemail.com' #os.environ.get('MAIL_SERVER', 'smtp.googlemail.com')
-app.config['MAIL_PORT'] =int(587) #int(os.environ.get('MAIL_PORT', 587))
-app.config['MAIL_USE_TLS'] ='true' # os.environ.get('MAIL_USE_TLS', 'True').lower() == 'true'
-app.config['MAIL_USERNAME'] = 'taiwoemmanuel435@gmail.com'#os.environ.get('MAIL_USERNAME')
-app.config['MAIL_PASSWORD'] ='cofdyuhubuwvfibh' #os.environ.get('MAIL_PASSWORD')
-app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', app.config.get('MAIL_USERNAME'))
 
 # --- Folder Configuration ---
 UPLOAD_FOLDER = 'uploads'
@@ -91,7 +84,7 @@ except Exception as e:
     text_model = None
 
 MODEL_NAME = "gemini-2.5-pro-image" 
-GOOGLE_API_KEY1 = 'AIzaSyC_sug20tN0izlAfzc_HOLrjSHVZOI7060'  #'AIzaSyB13-IU1_eOxYtX9UHcYsuvnk0ruuyHsOQ' #os.environ.get("GEMINI")
+GOOGLE_API_KEY1 =   #'AIzaSyB13-IU1_eOxYtX9UHcYsuvnk0ruuyHsOQ' #os.environ.get("GEMINI")
 if not GOOGLE_API_KEY1:
     print("[FATAL ERROR] GEMINI (for Image API) is not set.")
 API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent?key={GOOGLE_API_KEY1}"
@@ -106,13 +99,6 @@ mail = Mail(app)
 oauth = OAuth(app)
 
 # Configure Google OAuth
-oauth.register(
-    name='google',
-    client_id='857887538599-5ioiajh08so06eh87hmvm9t1ltvfn9ur.apps.googleusercontent.com', #os.environ.get('GOOGLE_CLIENT_ID'),
-    client_secret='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', #os.environ.get('GOOGLE_CLIENT_SECRET'),
-    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
-    client_kwargs={'scope': 'openid email profile'}
-)
 
 # ------------------------
 # Database Models
